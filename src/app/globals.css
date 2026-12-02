@@ -82,6 +82,89 @@ body {
   animation-play-state: paused;
 }
 
+/* Robert Plumbing AURA click burst animations */
+@keyframes aura-shockwave {
+  0% {
+    transform: translate(-50%, -50%) scale(0.1);
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(4.2);
+    opacity: 0;
+  }
+}
+
+@keyframes aura-text-slam {
+  0% {
+    transform: scale(0.4) translateY(20px);
+    opacity: 0;
+    filter: blur(10px);
+  }
+  35% {
+    transform: scale(1.08) translateY(0);
+    opacity: 1;
+    filter: blur(0px);
+  }
+  75% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+@keyframes aura-glow-pulse {
+  0%, 100% {
+    text-shadow: 0 0 18px rgba(178, 207, 89, 0.75), 0 0 36px rgba(236, 0, 140, 0.45);
+    transform: scale(1);
+  }
+  50% {
+    text-shadow: 0 0 28px rgba(236, 0, 140, 0.9), 0 0 55px rgba(168, 85, 247, 0.75);
+    transform: scale(1.03);
+  }
+}
+
+@keyframes aura-wipe-up {
+  0% {
+    clip-path: inset(100% 0 0 0);
+    opacity: 0.4;
+  }
+  55% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+
+.animate-aura-shockwave {
+  animation: aura-shockwave 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-aura-shockwave-delay {
+  animation: aura-shockwave 1.15s 0.14s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-aura-text-slam {
+  animation: aura-text-slam 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-aura-glow-pulse {
+  animation: aura-glow-pulse 2.2s ease-in-out infinite;
+}
+
+.animate-aura-wipe {
+  animation: aura-wipe-up 1.2s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
 /* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 5px;

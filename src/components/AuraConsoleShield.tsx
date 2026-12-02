@@ -23,9 +23,9 @@ export default function AuraConsoleShield() {
     );
 
     console.log(
-      '%c📋 AN APOLOGY TO THE SCHOOL 📋\n' +
-      'We sincerely apologize to the school for creating and running this website. We will not run such aura battles or similar events going forward.',
-      'background: #18181b; color: #f4f4f5; font-weight: bold; font-size: 13px; padding: 8px 14px; border-radius: 6px; border: 1px solid #3f3f46; line-height: 1.5;'
+      "%c🔧 ROBERT'S PLUMBING & HEATING — MAXIMUM AURA DETECTED 🔧\n" +
+      'Click AURA on the hero banner to enter the Arena.',
+      'background: #002F55; color: #B2CF59; font-weight: bold; font-size: 13px; padding: 8px 14px; border-radius: 6px; border: 2px solid #B2CF59; line-height: 1.5;'
     );
 
     console.log(
