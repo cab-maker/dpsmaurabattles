@@ -27,14 +27,14 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16 sm:h-20">
           
-          <Link href="/" className="flex items-center gap-2 group select-none" aria-current={pathname === '/' ? 'page' : undefined}>
-            <Zap className="w-6 h-6 text-[#39ff14] fill-[#39ff14] group-hover:rotate-12 transition-transform" aria-hidden="true" />
-            <span className="text-3xl sm:text-4xl ppv-title">
+          <Link href="/" className="flex items-center gap-2 group select-none shrink-0" aria-current={pathname === '/' ? 'page' : undefined}>
+            <Zap className="w-6 h-6 text-[#39ff14] fill-[#39ff14] group-hover:rotate-12 transition-transform shrink-0" aria-hidden="true" />
+            <span className="text-2xl sm:text-[28px] ppv-title whitespace-nowrap">
               AURA BATTLES
             </span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-5">
             {navItems.map((item) => {
               const active = isActive(item.href);
               return (
@@ -42,7 +42,7 @@ export default function Navbar() {
                   key={item.name}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`text-xl uppercase transition-all flex items-center gap-1.5 px-1 py-1 border-b-2 ${
+                  className={`text-lg uppercase transition-all flex items-center gap-1.5 px-1 py-1 border-b-2 whitespace-nowrap ${
                     active
                       ? 'text-white border-[#39ff14]'
                       : 'text-neutral-200 border-transparent hover:text-white hover:border-[#a855f7]'
@@ -65,7 +65,7 @@ export default function Navbar() {
             })}
           </nav>
 
-          <div className="hidden md:flex items-center gap-2.5">
+          <div className="hidden md:flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -74,7 +74,7 @@ export default function Navbar() {
                 window.location.reload();
               }}
               title="Switch back to Robert's Plumbing Cover"
-              className="px-3 py-1.5 rounded-sm bg-black hover:bg-[#140b24] border border-[#a855f7]/60 text-sm text-white cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-sm bg-black hover:bg-[#140b24] border border-[#a855f7]/60 text-xs sm:text-sm text-white cursor-pointer transition-colors whitespace-nowrap"
             >
               PLUMBING COVER
             </button>
@@ -83,7 +83,7 @@ export default function Navbar() {
               href="/admin"
               title="Admin Control"
               aria-label="Admin Portal"
-              className={`p-2 rounded-sm border transition-all ${
+              className={`p-2 rounded-sm border transition-all shrink-0 ${
                 pathname.startsWith('/admin')
                   ? 'bg-[#a855f7]/30 border-[#39ff14] text-white'
                   : 'bg-black/70 border-white/25 text-white hover:border-[#39ff14]'
@@ -94,7 +94,7 @@ export default function Navbar() {
 
             <Link
               href="/submit"
-              className="ppv-btn-green px-4 py-1.5 rounded-sm text-lg gap-1 active:scale-95"
+              className="ppv-btn-green px-4 py-1.5 rounded-sm text-base gap-1 active:scale-95 whitespace-nowrap"
             >
               <Plus className="w-4 h-4 stroke-[3]" />
               <span>NEW BATTLE</span>
