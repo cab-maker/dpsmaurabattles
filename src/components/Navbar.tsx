@@ -24,8 +24,9 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#06040d]/95 backdrop-blur-md border-b-2 border-[#a855f7]/60 shadow-[0_4px_30px_rgba(168,85,247,0.2)]">
+    <>
       <ScrollProgressBar />
+      <header className="sticky top-0 z-50 w-full bg-[#06040d]/95 backdrop-blur-md border-b-2 border-[#a855f7]/60 shadow-[0_4px_30px_rgba(168,85,247,0.2)]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6">
         <div className="flex items-center justify-between gap-2 min-h-16 py-2 sm:py-0 sm:min-h-20">
           
@@ -173,5 +174,6 @@ export default function Navbar() {
         </div>
       )}
     </header>
+    </>
   );
 }

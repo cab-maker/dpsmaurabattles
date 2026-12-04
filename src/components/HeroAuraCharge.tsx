@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import confetti from 'canvas-confetti';
 import { Zap, Flame, Swords, Trophy, Activity } from 'lucide-react';
 import { playReactionSound, playUnlockSound } from '@/lib/sounds';
+import { firePpvSparks } from '@/lib/confetti';
 
 interface HeroAuraChargeProps {
   battleCount: number;
@@ -66,13 +66,12 @@ export default function HeroAuraCharge({
     const x = (rect.left + rect.width / 2) / window.innerWidth;
     const y = (rect.top + rect.height / 2) / window.innerHeight;
 
-    confetti({
+    firePpvSparks({
       particleCount: nextStreak % 5 === 0 ? 45 : 20,
       spread: nextStreak % 5 === 0 ? 75 : 50,
       startVelocity: 26,
       origin: { x, y },
       colors: ['#39ff14', '#a855f7', '#ffffff'],
-      disableForReducedMotion: true,
     });
   };
 

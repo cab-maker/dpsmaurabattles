@@ -150,6 +150,15 @@ html {
 }
 
 /* Scroll Progress Laser Bar (MWG Progressive Enhancement) */
+@keyframes grow-scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .ppv-scroll-progress {
   opacity: 0;
   transform: scaleX(0);
@@ -159,16 +168,7 @@ html {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: scroll())) {
-    @keyframes grow-scroll-progress {
-      from {
-        transform: scaleX(0);
-      }
-      to {
-        transform: scaleX(1);
-      }
-    }
-
+  @supports (animation-timeline: scroll()) {
     .ppv-scroll-progress {
       opacity: 1;
       animation: grow-scroll-progress auto linear;
@@ -347,19 +347,19 @@ html {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes scroll-reveal-entry {
-      from {
-        opacity: 0.35;
-        transform: translateY(20px) scale(0.97);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
+@keyframes scroll-reveal-entry {
+  from {
+    opacity: 0.35;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry) {
     .animate-ppv-scroll {
       animation: scroll-reveal-entry auto linear both;
       animation-timeline: view(block);

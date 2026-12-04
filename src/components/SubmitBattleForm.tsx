@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { BattleCategory } from '@/types/database';
 import { Flame, Zap, CheckCircle2, ArrowRight, Loader2 } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { firePpvSparks } from '@/lib/confetti';
 
 export default function SubmitBattleForm() {
   const [personOne, setPersonOne] = useState('');
@@ -54,7 +54,7 @@ export default function SubmitBattleForm() {
       }
 
       setSubmitted(true);
-      confetti({
+      firePpvSparks({
         particleCount: 80,
         spread: 60,
         origin: { y: 0.6 },

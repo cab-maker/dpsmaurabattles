@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import confetti from 'canvas-confetti';
 import { Battle } from '@/types/database';
 import { MapPin, Calendar, Trophy, Flame, Zap, Check } from 'lucide-react';
 import { formatScheduledDate } from '@/lib/dateUtils';
 import { playUnlockSound } from '@/lib/sounds';
+import { firePpvSparks } from '@/lib/confetti';
 
 interface BattleCardProps {
   battle: Battle;
@@ -43,7 +43,7 @@ export default function BattleCard({ battle }: BattleCardProps) {
 
     if (e && typeof window !== 'undefined') {
       const rect = e.currentTarget.getBoundingClientRect();
-      confetti({
+      firePpvSparks({
         particleCount: 28,
         spread: 55,
         startVelocity: 24,
@@ -52,7 +52,6 @@ export default function BattleCard({ battle }: BattleCardProps) {
           y: (rect.top + rect.height / 2) / window.innerHeight,
         },
         colors: choice === 1 ? ['#a855f7', '#ffffff'] : ['#39ff14', '#ffffff'],
-        disableForReducedMotion: true,
       });
     }
 
