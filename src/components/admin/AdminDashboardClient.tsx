@@ -446,7 +446,7 @@ export default function AdminDashboardClient() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#050408] pb-20 text-white relative overflow-x-hidden">
+    <div className="min-h-[100dvh] bg-[#050408] pb-20 text-white relative">
       <PpvSparks />
       <div
         aria-hidden="true"
@@ -455,31 +455,31 @@ export default function AdminDashboardClient() {
       />
 
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 px-5 py-3 rounded-sm bg-[#0b1c10] text-white text-lg shadow-[4px_4px_0_#000] border-2 border-[#39ff14] flex items-center gap-2 animate-ppv-enter">
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom,0px))] inset-x-4 sm:inset-x-auto sm:right-5 z-50 px-4 sm:px-5 py-3 rounded-sm bg-[#0b1c10] text-white text-base sm:text-lg shadow-[4px_4px_0_#000] border-2 border-[#39ff14] flex items-center gap-2 animate-ppv-enter">
           <CheckCircle className="w-4 h-4 text-[#39ff14] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Simple Top Bar */}
-      <header className="border-b-2 border-[#a855f7]/60 bg-[#080510]/95 backdrop-blur-md px-4 sm:px-8 py-4 flex items-center justify-between sticky top-0 z-40">
-        <div className="flex items-center gap-3">
-          <ShieldCheck className="w-7 h-7 text-[#39ff14] shrink-0" />
-          <div>
-            <h1 className="text-2xl sm:text-3xl ppv-title">
+      <header className="border-b-2 border-[#a855f7]/60 bg-[#080510]/95 backdrop-blur-md px-3 sm:px-8 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-40">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <ShieldCheck className="w-6 h-6 sm:w-7 sm:h-7 text-[#39ff14] shrink-0" />
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-3xl ppv-title truncate">
               SIMPLE ADMIN
             </h1>
-            <p className="text-sm text-neutral-300">
+            <p className="text-xs sm:text-sm text-neutral-300 truncate">
               EASY BATTLES, DATES &amp; WINNERS
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/battles"
             target="_blank"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-black border border-[#a855f7]/60 text-white hover:border-[#39ff14] text-base"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-sm bg-black border border-[#a855f7]/60 text-white hover:border-[#39ff14] text-base"
           >
             <span>SITE</span>
             <ExternalLink className="w-3.5 h-3.5 text-[#39ff14]" />
@@ -488,14 +488,15 @@ export default function AdminDashboardClient() {
             type="button"
             onClick={fetchData}
             title="Refresh"
-            className="p-2 rounded-sm bg-black border border-white/25 text-white hover:border-[#39ff14] cursor-pointer"
+            aria-label="Refresh admin data"
+            className="p-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-sm bg-black border border-white/25 text-white hover:border-[#39ff14] cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button
             type="button"
             onClick={handleLogout}
-            className="px-3 py-1.5 rounded-sm bg-red-950/80 border border-red-500 text-white hover:bg-red-900 text-base flex items-center gap-1 cursor-pointer"
+            className="px-3 py-1.5 min-h-[44px] rounded-sm bg-red-950/80 border border-red-500 text-white hover:bg-red-900 text-sm sm:text-base flex items-center gap-1 cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>OUT</span>
@@ -503,24 +504,24 @@ export default function AdminDashboardClient() {
         </div>
       </header>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+      <div className="relative z-10 max-w-6xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-6 space-y-6">
         
         {/* 3 Clear Big Numbers */}
         {stats && (
-          <div className="grid grid-cols-3 gap-3 animate-ppv-enter">
-            <div className="ppv-card p-4 rounded-sm text-center">
-              <span className="text-sm text-neutral-300">WAITING APPROVAL</span>
-              <p className="text-3xl sm:text-4xl font-bold text-white mt-1">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2.5 sm:gap-3 animate-ppv-enter">
+            <div className="ppv-card p-3 sm:p-4 rounded-sm text-center">
+              <span className="text-xs sm:text-sm text-neutral-300 block">WAITING APPROVAL</span>
+              <p className="text-2xl sm:text-4xl font-bold text-white mt-1">
                 {stats.pendingSubmissions}
               </p>
             </div>
-            <div className="ppv-card p-4 rounded-sm text-center">
-              <span className="text-sm text-neutral-300">ACTIVE BATTLES</span>
-              <p className="text-3xl sm:text-4xl font-bold text-white mt-1">{stats.activeBattles}</p>
+            <div className="ppv-card p-3 sm:p-4 rounded-sm text-center">
+              <span className="text-xs sm:text-sm text-neutral-300 block">ACTIVE BATTLES</span>
+              <p className="text-2xl sm:text-4xl font-bold text-white mt-1">{stats.activeBattles}</p>
             </div>
-            <div className="ppv-card p-4 rounded-sm text-center">
-              <span className="text-sm text-neutral-300">COMPLETED</span>
-              <p className="text-3xl sm:text-4xl font-bold text-white mt-1">{stats.completedBattles}</p>
+            <div className="ppv-card p-3 sm:p-4 rounded-sm text-center">
+              <span className="text-xs sm:text-sm text-neutral-300 block">COMPLETED</span>
+              <p className="text-2xl sm:text-4xl font-bold text-white mt-1">{stats.completedBattles}</p>
             </div>
           </div>
         )}
@@ -634,7 +635,7 @@ export default function AdminDashboardClient() {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2.5 pt-2 border-t border-white/15">
+                      <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-white/15">
                         <button
                           type="button"
                           onClick={() => {
@@ -643,14 +644,14 @@ export default function AdminDashboardClient() {
                             setApproveStatus('Upcoming');
                             setApproveScheduledDate('');
                           }}
-                          className="ppv-btn-green flex-1 py-2 rounded-sm text-base cursor-pointer"
+                          className="ppv-btn-green flex-1 min-w-[170px] min-h-[44px] py-2 rounded-sm text-sm sm:text-base cursor-pointer"
                         >
                           ✓ APPROVE &amp; PICK DATE
                         </button>
                         <button
                           type="button"
                           onClick={() => deleteBattle(b.id)}
-                          className="px-4 py-2 rounded-sm bg-red-950/80 border border-red-500 text-white hover:bg-red-900 text-base cursor-pointer"
+                          className="min-h-[44px] px-4 py-2 rounded-sm bg-red-950/80 border border-red-500 text-white hover:bg-red-900 text-sm sm:text-base cursor-pointer"
                         >
                           REJECT
                         </button>
@@ -1062,18 +1063,18 @@ export default function AdminDashboardClient() {
         ref={approvalDialogRef}
         onClose={() => setApprovalModalBattle(null)}
         aria-labelledby="approve-dlg-title"
-        className="m-auto w-[min(92vw,28rem)] rounded-sm bg-[#0b0714] border-2 border-[#39ff14] p-6 text-white shadow-[8px_8px_0_#000]"
+        className="m-auto w-[min(94vw,28rem)] max-h-[85dvh] overflow-y-auto rounded-sm bg-[#0b0714] border-2 border-[#39ff14] p-5 sm:p-6 text-white shadow-[8px_8px_0_#000]"
       >
         {approvalModalBattle && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h1 id="approve-dlg-title" className="text-3xl ppv-title">
+            <div className="flex items-center justify-between gap-2">
+              <h1 id="approve-dlg-title" className="text-2xl sm:text-3xl ppv-title">
                 APPROVE MATCH
               </h1>
               <button
                 type="button"
                 onClick={() => setApprovalModalBattle(null)}
-                className="p-1.5 bg-black border border-white/25 rounded-sm cursor-pointer"
+                className="p-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center bg-black border border-white/25 rounded-sm cursor-pointer shrink-0"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
@@ -1148,18 +1149,18 @@ export default function AdminDashboardClient() {
         ref={winnerDialogRef}
         onClose={() => setWinnerModalBattle(null)}
         aria-labelledby="winner-dlg-title"
-        className="m-auto w-[min(92vw,26rem)] rounded-sm bg-[#0b0714] border-2 border-[#39ff14] p-6 text-white shadow-[8px_8px_0_#000]"
+        className="m-auto w-[min(94vw,26rem)] max-h-[85dvh] overflow-y-auto rounded-sm bg-[#0b0714] border-2 border-[#39ff14] p-5 sm:p-6 text-white shadow-[8px_8px_0_#000]"
       >
         {winnerModalBattle && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h1 id="winner-dlg-title" className="text-3xl ppv-title">
+            <div className="flex items-center justify-between gap-2">
+              <h1 id="winner-dlg-title" className="text-2xl sm:text-3xl ppv-title">
                 PICK WINNER
               </h1>
               <button
                 type="button"
                 onClick={() => setWinnerModalBattle(null)}
-                className="p-1.5 bg-black border border-white/25 rounded-sm cursor-pointer"
+                className="p-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center bg-black border border-white/25 rounded-sm cursor-pointer shrink-0"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
@@ -1209,18 +1210,18 @@ export default function AdminDashboardClient() {
         ref={rescheduleDialogRef}
         onClose={() => setRescheduleBattle(null)}
         aria-labelledby="date-dlg-title"
-        className="m-auto w-[min(92vw,28rem)] rounded-sm bg-[#0b0714] border-2 border-[#a855f7] p-6 text-white shadow-[8px_8px_0_#000]"
+        className="m-auto w-[min(94vw,28rem)] max-h-[85dvh] overflow-y-auto rounded-sm bg-[#0b0714] border-2 border-[#a855f7] p-5 sm:p-6 text-white shadow-[8px_8px_0_#000]"
       >
         {rescheduleBattle && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h1 id="date-dlg-title" className="text-3xl ppv-title">
+            <div className="flex items-center justify-between gap-2">
+              <h1 id="date-dlg-title" className="text-2xl sm:text-3xl ppv-title">
                 CHANGE DATE
               </h1>
               <button
                 type="button"
                 onClick={() => setRescheduleBattle(null)}
-                className="p-1.5 bg-black border border-white/25 rounded-sm cursor-pointer"
+                className="p-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center bg-black border border-white/25 rounded-sm cursor-pointer shrink-0"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />

@@ -94,7 +94,7 @@ export default function AnnouncementPopup({ announcements }: AnnouncementPopupPr
         type="button"
         onClick={handleOpen}
         title="View School Announcements"
-        className="fixed bottom-5 right-5 z-40 px-4 py-2 rounded-sm bg-[#0b1c10] border-2 border-[#39ff14] hover:bg-[#14331d] text-white text-base flex items-center gap-2 shadow-[4px_4px_0_#000,0_0_20px_rgba(57,255,20,0.4)] transition-all cursor-pointer active:scale-95"
+        className="fixed bottom-[max(0.875rem,env(safe-area-inset-bottom,0px))] right-[max(0.875rem,env(safe-area-inset-right,0px))] z-40 px-3.5 sm:px-4 py-2 min-h-[44px] rounded-sm bg-[#0b1c10] border-2 border-[#39ff14] hover:bg-[#14331d] text-white text-sm sm:text-base flex items-center gap-2 shadow-[4px_4px_0_#000,0_0_20px_rgba(57,255,20,0.4)] transition-all cursor-pointer active:scale-95"
       >
         <Bell className="w-4 h-4 text-[#39ff14]" />
         <span>ALERTS ({announcements.length})</span>
@@ -105,7 +105,7 @@ export default function AnnouncementPopup({ announcements }: AnnouncementPopupPr
         onClose={handleDismiss}
         {...({ closedby: 'any' } as Record<string, string>)}
         aria-labelledby="ppv-announcement-title"
-        className="m-auto w-[min(92vw,32rem)] rounded-sm bg-[#0b0714] border-2 border-[#39ff14] p-0 text-white shadow-[8px_8px_0_#000,0_0_45px_rgba(168,85,247,0.45)] overflow-hidden"
+        className="m-auto w-[min(94vw,32rem)] max-h-[85dvh] overflow-y-auto rounded-sm bg-[#0b0714] border-2 border-[#39ff14] p-0 text-white shadow-[8px_8px_0_#000,0_0_45px_rgba(168,85,247,0.45)]"
       >
         <div
           className={`h-2 w-full ${
@@ -113,19 +113,19 @@ export default function AnnouncementPopup({ announcements }: AnnouncementPopupPr
           }`}
         />
 
-        <div className="p-6 sm:p-8 relative">
+        <div className="p-5 sm:p-8 relative">
           <button
             type="button"
             onClick={handleDismiss}
-            className="absolute top-4 right-4 p-2 rounded-sm bg-black border border-white/25 text-white hover:border-[#39ff14] transition-colors cursor-pointer"
+            className="absolute top-3.5 right-3.5 p-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-sm bg-black border border-white/25 text-white hover:border-[#39ff14] transition-colors cursor-pointer"
             aria-label="Close Announcement"
           >
             <X className="w-4 h-4" />
           </button>
 
-          <div className="flex items-center gap-2 mb-4 pr-10">
+          <div className="flex flex-wrap items-center gap-2 mb-4 pr-12">
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-sm border text-white ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs sm:text-sm border text-white ${
                 isUrgent
                   ? 'bg-red-950 border-red-500'
                   : 'bg-black border-[#a855f7]'
@@ -136,17 +136,17 @@ export default function AnnouncementPopup({ announcements }: AnnouncementPopupPr
             </span>
 
             {activeAnnouncement.is_pinned && (
-              <span className="text-sm text-white flex items-center gap-1">
+              <span className="text-xs sm:text-sm text-white flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-[#39ff14]" /> PINNED
               </span>
             )}
           </div>
 
-          <h1 id="ppv-announcement-title" className="text-3xl sm:text-4xl ppv-title mb-3 leading-tight">
+          <h1 id="ppv-announcement-title" className="text-[clamp(1.6rem,1rem+3vw,2.5rem)] ppv-title mb-3 leading-tight text-balance">
             {activeAnnouncement.title}
           </h1>
 
-          <div className="text-lg text-neutral-100 leading-relaxed max-h-60 overflow-y-auto pr-1 mb-6">
+          <div className="text-base sm:text-lg text-neutral-100 leading-relaxed max-h-60 overflow-y-auto pr-1 mb-6">
             {activeAnnouncement.message}
           </div>
 

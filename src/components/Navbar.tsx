@@ -24,12 +24,12 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#06040d]/95 backdrop-blur-md border-b-2 border-[#a855f7]/60 shadow-[0_4px_30px_rgba(168,85,247,0.2)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16 sm:h-20">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6">
+        <div className="flex items-center justify-between gap-2 min-h-16 py-2 sm:py-0 sm:min-h-20">
           
-          <Link href="/" className="flex items-center gap-2 group select-none shrink-0" aria-current={pathname === '/' ? 'page' : undefined}>
-            <Zap className="w-6 h-6 text-[#39ff14] fill-[#39ff14] group-hover:rotate-12 transition-transform shrink-0" aria-hidden="true" />
-            <span className="text-2xl sm:text-[28px] ppv-title whitespace-nowrap">
+          <Link href="/" className="flex items-center gap-1.5 sm:gap-2 group select-none min-w-0 shrink-0" aria-current={pathname === '/' ? 'page' : undefined}>
+            <Zap className="w-5 h-5 sm:w-6 sm:h-6 text-[#39ff14] fill-[#39ff14] group-hover:rotate-12 transition-transform shrink-0" aria-hidden="true" />
+            <span className="text-[17px] min-[380px]:text-xl sm:text-[28px] ppv-title whitespace-nowrap">
               AURA BATTLES
             </span>
           </Link>
@@ -101,17 +101,17 @@ export default function Navbar() {
             </Link>
           </div>
 
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex md:hidden items-center gap-1.5 shrink-0">
             <Link
               href="/submit"
-              className="ppv-btn-green px-3 py-1 rounded-sm text-base"
+              className="ppv-btn-green px-2.5 sm:px-3 py-1.5 rounded-sm text-xs min-[380px]:text-sm whitespace-nowrap min-h-[44px]"
             >
               + BATTLE
             </Link>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-sm border border-[#a855f7]/60 bg-black text-white cursor-pointer"
+              className="p-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-sm border border-[#a855f7]/60 bg-black text-white cursor-pointer"
               aria-label="Toggle menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -123,7 +123,7 @@ export default function Navbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden border-t-2 border-[#39ff14]/60 bg-[#07050d] px-5 pt-4 pb-6 space-y-2 animate-ppv-enter">
+        <div className="md:hidden border-t-2 border-[#39ff14]/60 bg-[#07050d] px-4 pt-4 pb-6 space-y-2 max-h-[calc(100dvh-4rem)] overflow-y-auto animate-ppv-enter">
           {navItems.map((item) => {
             const active = isActive(item.href);
             return (
@@ -132,7 +132,7 @@ export default function Navbar() {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center justify-between py-2 px-3 rounded-sm text-xl border ${
+                className={`flex items-center justify-between min-h-[48px] py-2.5 px-3.5 rounded-sm text-lg border ${
                   active
                     ? 'bg-[#a855f7]/25 border-[#39ff14] text-white'
                     : 'border-white/10 text-white hover:bg-white/5'
@@ -148,7 +148,7 @@ export default function Navbar() {
             );
           })}
 
-          <div className="pt-4 mt-2 border-t border-white/10 flex items-center justify-between">
+          <div className="pt-4 mt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => {
@@ -156,14 +156,14 @@ export default function Navbar() {
                 localStorage.removeItem('aura_unlocked');
                 window.location.reload();
               }}
-              className="text-base text-white px-3 py-1 rounded-sm bg-black border border-[#a855f7]/60"
+              className="text-sm text-white px-3.5 py-2 min-h-[44px] rounded-sm bg-black border border-[#a855f7]/60 cursor-pointer"
             >
               Plumbing Cover
             </button>
             <Link
               href="/admin"
               onClick={() => setMobileMenuOpen(false)}
-              className="text-lg text-white border border-[#39ff14] px-3 py-1 rounded-sm"
+              className="text-base text-white border border-[#39ff14] px-4 py-2 min-h-[44px] inline-flex items-center rounded-sm"
             >
               ADMIN
             </Link>

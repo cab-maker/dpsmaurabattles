@@ -22,7 +22,7 @@ export default async function HomePage() {
   const topThree = leaderboard.slice(0, 3);
 
   return (
-    <div className="relative flex flex-col items-center w-full min-h-screen bg-[#050408] text-white overflow-x-hidden">
+    <div className="relative flex flex-col items-center w-full min-h-[100dvh] bg-[#050408] text-white">
       
       <PpvSparks />
       <AnnouncementPopup announcements={announcements} />
@@ -40,36 +40,36 @@ export default async function HomePage() {
           className="absolute inset-0 bg-gradient-to-t from-[#050408] via-[#050408]/65 to-[#050408]/45"
         />
 
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 flex flex-col items-center text-center animate-ppv-enter">
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-24 flex flex-col items-center text-center animate-ppv-enter">
           
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-sm bg-black/85 border-2 border-[#39ff14] text-white ppv-sub text-sm sm:text-base mb-5 shadow-[4px_4px_0_#000] animate-ppv-float">
-            <Zap className="w-4 h-4 text-[#39ff14]" />
+          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-sm bg-black/85 border-2 border-[#39ff14] text-white ppv-sub text-xs sm:text-base mb-4 sm:mb-5 shadow-[4px_4px_0_#000] animate-ppv-float">
+            <Zap className="w-4 h-4 text-[#39ff14] shrink-0" />
             <span>DPSM OFFICIAL ARENA</span>
           </div>
 
-          <h1 className="text-6xl sm:text-8xl md:text-9xl ppv-title leading-[0.94] text-balance">
+          <h1 className="text-[clamp(2.2rem,1rem+6vw,4.25rem)] md:text-[clamp(3.75rem,2rem+5.5vw,8rem)] ppv-title leading-[0.94] text-balance">
             AURA BATTLES
           </h1>
 
-          <p className="mt-5 text-xl sm:text-2xl md:text-3xl text-white ppv-sub max-w-2xl">
+          <p className="mt-4 sm:mt-5 text-base min-[380px]:text-lg sm:text-2xl md:text-3xl text-white ppv-sub max-w-2xl">
             PICK WHO HAS MORE AURA. VOTE LIVE. CLAIM THE CROWN.
           </p>
 
           {/* Two Clean Action Buttons */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <div className="mt-6 sm:mt-8 w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
             <Link
               href="/battles"
-              className="ppv-btn-green px-8 py-4 rounded-sm text-xl sm:text-2xl gap-2 active:scale-95"
+              className="ppv-btn-green w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 min-h-[48px] rounded-sm text-lg sm:text-2xl gap-2 active:scale-95"
             >
               <span>SEE BATTLES ({battles.length})</span>
-              <ArrowRight className="w-5 h-5 stroke-[2.5]" />
+              <ArrowRight className="w-5 h-5 stroke-[2.5] shrink-0" />
             </Link>
 
             <Link
               href="/submit"
-              className="ppv-btn-purple px-8 py-4 rounded-sm text-xl sm:text-2xl gap-2 active:scale-95"
+              className="ppv-btn-purple w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 min-h-[48px] rounded-sm text-lg sm:text-2xl gap-2 active:scale-95"
             >
-              <Plus className="w-5 h-5 stroke-[2.5]" />
+              <Plus className="w-5 h-5 stroke-[2.5] shrink-0" />
               <span>START A BATTLE</span>
             </Link>
           </div>
@@ -84,20 +84,20 @@ export default async function HomePage() {
 
       {/* ================= BLOCK 3: MAIN EVENT SPOTLIGHT CARD ================= */}
       {featuredBattle && (
-        <section className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-4 animate-ppv-enter">
-          <div className="flex items-end justify-between gap-4 mb-5">
+        <section className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-4 animate-ppv-enter">
+          <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4 mb-5">
             <div>
-              <span className="text-sm sm:text-base text-neutral-300 ppv-sub block">
+              <span className="text-xs sm:text-base text-neutral-300 ppv-sub block">
                 FEATURED MATCHUP
               </span>
-              <h2 className="text-4xl sm:text-5xl ppv-title">NEXT SHOWDOWN</h2>
+              <h2 className="text-3xl sm:text-5xl ppv-title">NEXT SHOWDOWN</h2>
             </div>
             <Link
               href="/battles"
-              className="ppv-btn-purple px-4 py-2 rounded-sm text-base gap-1.5"
+              className="ppv-btn-purple px-4 py-2 min-h-[44px] rounded-sm text-sm sm:text-base gap-1.5"
             >
               <span>ALL BATTLES</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>
           </div>
 
@@ -164,12 +164,12 @@ export default async function HomePage() {
         {/* Simple Top 3 Champions Strip */}
         {topThree.length > 0 && (
           <div className="animate-ppv-enter" style={{ animationDelay: '220ms' }}>
-            <div className="flex items-end justify-between mb-4">
+            <div className="flex flex-wrap items-end justify-between gap-2 mb-4">
               <div>
-                <span className="text-sm text-neutral-300 ppv-sub block">HALL OF FAME</span>
-                <h2 className="text-3xl sm:text-4xl ppv-title">TOP CHAMPIONS</h2>
+                <span className="text-xs sm:text-sm text-neutral-300 ppv-sub block">HALL OF FAME</span>
+                <h2 className="text-2xl sm:text-4xl ppv-title">TOP CHAMPIONS</h2>
               </div>
-              <Link href="/leaderboard" className="text-lg text-white ppv-sub hover:underline">
+              <Link href="/leaderboard" className="text-base sm:text-lg text-white ppv-sub hover:underline py-1 inline-flex items-center min-h-[44px]">
                 FULL LIST →
               </Link>
             </div>
@@ -178,17 +178,17 @@ export default async function HomePage() {
               {topThree.map((student, idx) => (
                 <div
                   key={student.id}
-                  className="ppv-card p-5 rounded-sm flex items-center justify-between"
+                  className="ppv-card p-4 sm:p-5 rounded-sm flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl ppv-title">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="text-2xl sm:text-3xl ppv-title shrink-0">
                       #{idx + 1}
                     </span>
-                    <span className="text-2xl text-white uppercase">{student.student_name}</span>
+                    <span className="text-xl sm:text-2xl text-white uppercase truncate">{student.student_name}</span>
                   </div>
-                  <div className="text-right">
-                    <span className="text-3xl text-white font-bold">{student.total_wins}</span>
-                    <span className="block text-sm text-neutral-300">WINS</span>
+                  <div className="text-right shrink-0">
+                    <span className="text-2xl sm:text-3xl text-white font-bold">{student.total_wins}</span>
+                    <span className="block text-xs sm:text-sm text-neutral-300">WINS</span>
                   </div>
                 </div>
               ))}

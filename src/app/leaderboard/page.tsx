@@ -17,7 +17,7 @@ export default async function LeaderboardPage() {
   const remaining = leaderboard.slice(3);
 
   return (
-    <div className="relative min-h-screen bg-[#050408] text-white overflow-hidden">
+    <div className="relative min-h-[100dvh] bg-[#050408] text-white">
       <PpvSparks />
       <div
         aria-hidden="true"
@@ -26,61 +26,61 @@ export default async function LeaderboardPage() {
       />
       <div aria-hidden="true" className="fixed inset-0 bg-gradient-to-b from-[#050408]/60 via-[#050408]/85 to-[#050408] pointer-events-none" />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
         
-        <div className="mb-10 pb-6 border-b-2 border-[#a855f7]/50 animate-ppv-enter">
-          <span className="text-base text-neutral-300 ppv-sub block mb-1">
+        <div className="mb-8 sm:mb-10 pb-6 border-b-2 border-[#a855f7]/50 animate-ppv-enter">
+          <span className="text-sm sm:text-base text-neutral-300 ppv-sub block mb-1">
             OFFICIAL STANDINGS
           </span>
-          <h1 className="text-5xl sm:text-7xl ppv-title">
+          <h1 className="text-[clamp(2.1rem,1rem+5.5vw,4.5rem)] ppv-title text-balance">
             AURA RANKINGS
           </h1>
-          <p className="text-lg text-neutral-200 mt-2">
+          <p className="text-base sm:text-lg text-neutral-200 mt-2">
             MOST WINNING CHALLENGERS ON CAMPUS.
           </p>
         </div>
 
         {/* Top 3 Podium */}
         {topThree.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-14 items-end">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-12 sm:mb-14 items-end">
             
             {topThree[1] && (
-              <div className="order-2 md:order-1 ppv-card rounded-sm p-6 text-center animate-ppv-enter" style={{ animationDelay: '60ms' }}>
+              <div className="order-2 md:order-1 ppv-card rounded-sm p-5 sm:p-6 text-center animate-ppv-enter" style={{ animationDelay: '60ms' }}>
                 <Medal className="w-8 h-8 text-neutral-200 mx-auto mb-2" />
                 <span className="text-sm text-white px-3 py-0.5 rounded-sm bg-black border border-[#a855f7]/70 inline-block">
                   #2 • RUNNER UP
                 </span>
-                <h3 className="text-3xl ppv-title mt-3">{topThree[1].student_name}</h3>
+                <h3 className="text-2xl sm:text-3xl ppv-title mt-3 break-words">{topThree[1].student_name}</h3>
                 <div className="mt-4 pt-3 border-t border-white/15">
-                  <span className="text-4xl text-white font-bold">{topThree[1].total_wins}</span>
+                  <span className="text-3xl sm:text-4xl text-white font-bold">{topThree[1].total_wins}</span>
                   <span className="block text-sm text-neutral-300">WINS</span>
                 </div>
               </div>
             )}
 
             {topThree[0] && (
-              <div className="order-1 md:order-2 ppv-card rounded-sm p-8 text-center border-[#39ff14] shadow-[8px_8px_0_#000,0_0_32px_rgba(57,255,20,0.28)] md:scale-105 z-10 animate-ppv-enter">
+              <div className="order-1 md:order-2 ppv-card rounded-sm p-6 sm:p-8 text-center border-[#39ff14] shadow-[8px_8px_0_#000,0_0_32px_rgba(57,255,20,0.28)] md:scale-105 z-10 animate-ppv-enter">
                 <Crown className="w-10 h-10 text-[#39ff14] mx-auto mb-2 animate-ppv-float" />
-                <span className="text-base text-white px-3 py-1 rounded-sm bg-black border-2 border-[#39ff14] inline-block">
+                <span className="text-sm sm:text-base text-white px-3 py-1 rounded-sm bg-black border-2 border-[#39ff14] inline-block">
                   ★ #1 CHAMPION ★
                 </span>
-                <h3 className="text-4xl sm:text-5xl ppv-title mt-4">{topThree[0].student_name}</h3>
+                <h3 className="text-3xl sm:text-5xl ppv-title mt-4 break-words">{topThree[0].student_name}</h3>
                 <div className="mt-4 pt-4 border-t border-white/20">
-                  <span className="text-5xl text-white font-bold">{topThree[0].total_wins}</span>
-                  <span className="block text-base text-neutral-200 mt-0.5">TOTAL WINS</span>
+                  <span className="text-4xl sm:text-5xl text-white font-bold">{topThree[0].total_wins}</span>
+                  <span className="block text-sm sm:text-base text-neutral-200 mt-0.5">TOTAL WINS</span>
                 </div>
               </div>
             )}
 
             {topThree[2] && (
-              <div className="order-3 ppv-card rounded-sm p-6 text-center animate-ppv-enter" style={{ animationDelay: '120ms' }}>
+              <div className="order-3 ppv-card rounded-sm p-5 sm:p-6 text-center animate-ppv-enter" style={{ animationDelay: '120ms' }}>
                 <Medal className="w-8 h-8 text-amber-300 mx-auto mb-2" />
                 <span className="text-sm text-white px-3 py-0.5 rounded-sm bg-black border border-amber-400/70 inline-block">
                   #3 • CONTENDER
                 </span>
-                <h3 className="text-3xl ppv-title mt-3">{topThree[2].student_name}</h3>
+                <h3 className="text-2xl sm:text-3xl ppv-title mt-3 break-words">{topThree[2].student_name}</h3>
                 <div className="mt-4 pt-3 border-t border-white/15">
-                  <span className="text-4xl text-white font-bold">{topThree[2].total_wins}</span>
+                  <span className="text-3xl sm:text-4xl text-white font-bold">{topThree[2].total_wins}</span>
                   <span className="block text-sm text-neutral-300">WINS</span>
                 </div>
               </div>
@@ -106,21 +106,21 @@ export default async function LeaderboardPage() {
               {remaining.map((student, idx) => (
                 <div
                   key={student.id}
-                  className="px-5 py-3.5 flex items-center justify-between hover:bg-white/[0.04] transition-colors"
+                  className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-white/[0.04] transition-colors"
                 >
-                  <div className="flex items-center gap-4">
-                    <span className="text-xl text-neutral-300 w-8">
+                  <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                    <span className="text-lg sm:text-xl text-neutral-300 w-8 shrink-0">
                       #{idx + 4}
                     </span>
-                    <span className="text-2xl text-white uppercase">
+                    <span className="text-xl sm:text-2xl text-white uppercase truncate">
                       {student.student_name}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-2xl text-white">
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <span className="text-xl sm:text-2xl text-white">
                       {student.total_wins}
                     </span>
-                    <span className="text-sm text-neutral-300">
+                    <span className="text-xs sm:text-sm text-neutral-300">
                       WINS
                     </span>
                   </div>

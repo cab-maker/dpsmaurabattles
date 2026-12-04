@@ -62,7 +62,7 @@ export default function BattleCard({ battle }: BattleCardProps) {
   const pctTwo = totalVotes > 0 ? 100 - pctOne : 50;
 
   return (
-    <div className="ppv-card rounded-sm p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between group animate-ppv-enter">
+    <div className="ppv-card rounded-sm p-4 sm:p-6 relative overflow-hidden flex flex-col justify-between group animate-ppv-enter">
       
       {/* Top Neon Gradient Line */}
       <div
@@ -112,38 +112,38 @@ export default function BattleCard({ battle }: BattleCardProps) {
         </div>
 
         {/* Crisp Readable Face-Off Box */}
-        <div className="my-2 py-4 px-3 rounded-sm bg-black/90 border border-white/20">
-          <div className="flex items-center justify-between text-center gap-2">
+        <div className="my-2 py-3.5 sm:py-4 px-3 rounded-sm bg-black/90 border border-white/20">
+          <div className="flex flex-col min-[380px]:flex-row items-center justify-between text-center gap-1.5 sm:gap-2">
             
-            <div className="flex-1 min-w-0">
+            <div className="w-full min-[380px]:w-auto min-[380px]:flex-1 min-w-0">
               <p
-                className="text-2xl sm:text-3xl truncate text-white uppercase"
+                className="text-xl sm:text-3xl break-words text-white uppercase"
                 title={battle.person_one}
               >
                 {battle.person_one}
               </p>
               {battle.winner_name === battle.person_one && (
-                <span className="inline-flex items-center gap-1 text-sm text-white bg-black border border-[#39ff14] px-2 py-0.5 rounded-sm mt-1">
+                <span className="inline-flex items-center gap-1 text-xs sm:text-sm text-white bg-black border border-[#39ff14] px-2 py-0.5 rounded-sm mt-1">
                   <Trophy className="w-3.5 h-3.5 text-[#39ff14]" /> WINNER
                 </span>
               )}
             </div>
 
             <div className="shrink-0 px-2">
-              <span className="inline-block text-2xl sm:text-3xl ppv-title animate-vs-pulse px-1">
+              <span className="inline-block text-xl sm:text-3xl ppv-title animate-vs-pulse px-1">
                 VS
               </span>
             </div>
 
-            <div className="flex-1 min-w-0">
+            <div className="w-full min-[380px]:w-auto min-[380px]:flex-1 min-w-0">
               <p
-                className="text-2xl sm:text-3xl truncate text-white uppercase"
+                className="text-xl sm:text-3xl break-words text-white uppercase"
                 title={battle.person_two}
               >
                 {battle.person_two}
               </p>
               {battle.winner_name === battle.person_two && (
-                <span className="inline-flex items-center gap-1 text-sm text-white bg-black border border-[#39ff14] px-2 py-0.5 rounded-sm mt-1">
+                <span className="inline-flex items-center gap-1 text-xs sm:text-sm text-white bg-black border border-[#39ff14] px-2 py-0.5 rounded-sm mt-1">
                   <Trophy className="w-3.5 h-3.5 text-[#39ff14]" /> WINNER
                 </span>
               )}
@@ -155,17 +155,17 @@ export default function BattleCard({ battle }: BattleCardProps) {
         {/* Simple 1-Tap Voting */}
         {!isCompleted ? (
           <div className="mt-4">
-            <div className="flex items-center justify-between text-sm text-neutral-300 mb-2 px-0.5">
+            <div className="flex items-center justify-between text-xs sm:text-sm text-neutral-300 mb-2 px-0.5">
               <span>{userPrediction ? 'VOTE LOCKED' : 'TAP TO VOTE'}</span>
               <span className="text-white">{totalVotes} VOTES</span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => handlePredict(1)}
                 disabled={!!userPrediction || isPredicting}
-                className={`py-2 px-3 rounded-sm text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer border-2 ${
+                className={`py-2.5 px-3 min-h-[44px] rounded-sm text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer border-2 ${
                   userPrediction === 1
                     ? 'bg-[#2a124d] border-white'
                     : userPrediction
@@ -175,14 +175,14 @@ export default function BattleCard({ battle }: BattleCardProps) {
               >
                 {userPrediction === 1 && <Check className="w-4 h-4 shrink-0" />}
                 <span className="truncate">{battle.person_one}</span>
-                {totalVotes > 0 && <span className="text-sm">({pctOne}%)</span>}
+                {totalVotes > 0 && <span className="text-xs sm:text-sm shrink-0">({pctOne}%)</span>}
               </button>
 
               <button
                 type="button"
                 onClick={() => handlePredict(2)}
                 disabled={!!userPrediction || isPredicting}
-                className={`py-2 px-3 rounded-sm text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer border-2 ${
+                className={`py-2.5 px-3 min-h-[44px] rounded-sm text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer border-2 ${
                   userPrediction === 2
                     ? 'bg-[#0c2614] border-white'
                     : userPrediction
@@ -192,7 +192,7 @@ export default function BattleCard({ battle }: BattleCardProps) {
               >
                 {userPrediction === 2 && <Check className="w-4 h-4 shrink-0" />}
                 <span className="truncate">{battle.person_two}</span>
-                {totalVotes > 0 && <span className="text-sm">({pctTwo}%)</span>}
+                {totalVotes > 0 && <span className="text-xs sm:text-sm shrink-0">({pctTwo}%)</span>}
               </button>
             </div>
 
@@ -218,8 +218,8 @@ export default function BattleCard({ battle }: BattleCardProps) {
       </div>
 
       {/* Footer Info */}
-      <div className="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-base text-white gap-2">
-        <div className="flex items-center gap-1.5 truncate">
+      <div className="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between text-sm sm:text-base text-white gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
           <MapPin className="w-4 h-4 text-[#39ff14] shrink-0" />
           <span className="truncate">
             {battle.location?.name || 'School Arena'}
