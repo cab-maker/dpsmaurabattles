@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { PlusCircle, Swords, Flame, Sparkles } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { getApprovedBattles } from '@/lib/db';
 import BattleFilterList from '@/components/BattleFilterList';
 
@@ -11,35 +11,44 @@ export default async function BattlesPage() {
   const battles = await getApprovedBattles();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 bg-[#000000] text-white">
-      
-      {/* Page Header (Scaled for Mobile) */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-6 border-b border-neutral-900">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-950 border border-neutral-800 text-[10px] font-mono font-bold uppercase tracking-wider text-[#ec008c] mb-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#ec008c] animate-pulse" />
-            <span>DPSM Official Arena Arena</span>
+    <div className="relative min-h-screen bg-[#050408] text-white overflow-hidden">
+      {/* Stormy Lightning Backdrop */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 bg-cover bg-center opacity-25 pointer-events-none"
+        style={{ backgroundImage: "url('/ppv-storm-bg.jpg')" }}
+      />
+      <div aria-hidden="true" className="fixed inset-0 bg-gradient-to-b from-[#050408]/60 via-[#050408]/85 to-[#050408] pointer-events-none" />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        
+        {/* Simple Bold PPV Page Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b-2 border-[#a855f7]/40">
+          <div>
+            <span className="ppv-sub text-xs text-[#39ff14] block mb-1">
+              DPSM OFFICIAL FIGHT CARD
+            </span>
+            <h1 className="text-4xl sm:text-6xl ppv-title">
+              ALL <span className="ppv-title-green">BATTLES</span>
+            </h1>
+            <p className="ppv-sub text-xs sm:text-sm text-neutral-300 mt-2">
+              TAP TO VOTE WHO TAKES THE WIN.
+            </p>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-            Battle Arena.
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-400 mt-2 max-w-xl font-medium leading-relaxed">
-            Follow active school clashes, cast predictions before match conclusion, and track who claims maximum peer respect.
-          </p>
+
+          <Link
+            href="/submit"
+            className="ppv-btn-green px-5 py-3 rounded-sm text-sm inline-flex items-center gap-2 self-start sm:self-auto active:scale-95"
+          >
+            <Plus className="w-4 h-4 stroke-[3]" />
+            <span>START A BATTLE</span>
+          </Link>
         </div>
 
-        <Link
-          href="/submit"
-          className="rounded-full bg-white text-black px-5 py-2.5 text-xs font-black tracking-tight hover:bg-neutral-200 active:scale-95 transition-all self-start md:self-auto shadow-md shrink-0 flex items-center gap-1.5"
-        >
-          <PlusCircle className="w-4 h-4 text-[#ec008c]" />
-          <span>Propose Match</span>
-        </Link>
+        {/* Simplified Battle Cards */}
+        <BattleFilterList initialBattles={battles} />
+
       </div>
-
-      {/* Interactive Filter & Battle Cards */}
-      <BattleFilterList initialBattles={battles} />
-
     </div>
   );
 }

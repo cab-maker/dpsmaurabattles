@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ShieldCheck, Lock, ArrowRight, Loader2 } from 'lucide-react';
+import { Lock, ArrowRight, Loader2 } from 'lucide-react';
 
 export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void }) {
   const [password, setPassword] = useState('');
@@ -24,7 +24,7 @@ export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: ()
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Invalid credentials');
+        throw new Error(data.error || 'Wrong password');
       }
 
       if (onLoginSuccess) {
@@ -33,36 +33,34 @@ export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: ()
         router.refresh();
       }
     } catch (err: any) {
-      setError(err.message || 'Authentication failed');
+      setError(err.message || 'Login failed');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="glass-panel rounded-3xl p-8 sm:p-10 max-w-md w-full mx-auto border border-white/[0.08] shadow-2xl">
+    <div className="ppv-card rounded-sm p-8 sm:p-10 max-w-md w-full mx-auto">
       <div className="text-center mb-6">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-500 p-[1px] mx-auto mb-4 flex items-center justify-center shadow-lg shadow-purple-500/20">
-          <div className="w-full h-full bg-[#0a0c12] rounded-[15px] flex items-center justify-center">
-            <Lock className="w-6 h-6 text-purple-400" />
-          </div>
+        <div className="w-14 h-14 rounded-sm bg-black border-2 border-[#39ff14] mx-auto mb-4 flex items-center justify-center shadow-[0_0_20px_rgba(57,255,20,0.3)]">
+          <Lock className="w-6 h-6 text-[#39ff14]" />
         </div>
-        <h2 className="text-2xl font-bold text-white">Admin Authentication</h2>
-        <p className="text-xs text-neutral-400 mt-1">
-          Enter master password to access the Aura Arena Command Center.
+        <h1 className="text-3xl ppv-title">ADMIN PANEL</h1>
+        <p className="ppv-sub text-xs text-[#d8b4fe] mt-1">
+          ENTER MASTER PASS TO MANAGE BATTLES
         </p>
       </div>
 
       {error && (
-        <div className="mb-5 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-xs">
+        <div className="mb-4 p-3 rounded-sm bg-red-950/60 border border-red-500 text-red-200 text-xs font-mono">
           {error}
         </div>
       )}
 
       <form onSubmit={handleLogin} className="space-y-4">
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-1.5">
-            Admin Master Key
+          <label className="block ppv-sub text-xs text-neutral-300 mb-1.5">
+            PASSWORD
           </label>
           <input
             type="password"
@@ -70,20 +68,20 @@ export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: ()
             placeholder="••••••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl bg-[#0b0d13] border border-white/[0.1] text-white placeholder-neutral-400 text-sm focus:border-purple-500 outline-none"
+            className="w-full px-4 py-3 rounded-sm bg-black border-2 border-[#a855f7]/50 text-white placeholder-neutral-500 text-sm focus:border-[#39ff14] outline-none"
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-cyan-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-purple-500/20 active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+          className="ppv-btn-green w-full py-3 rounded-sm text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
         >
           {loading ? (
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
             <>
-              <span>Unlock Admin Dashboard</span>
+              <span>ENTER ADMIN</span>
               <ArrowRight className="w-4 h-4" />
             </>
           )}

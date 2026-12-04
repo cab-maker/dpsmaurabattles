@@ -67,30 +67,30 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
       {isAnimatingAura && (
         <div
           aria-hidden="true"
-          className="fixed inset-0 z-[100] pointer-events-none overflow-hidden flex items-center justify-center bg-black/90 backdrop-blur-md animate-aura-wipe"
+          className="fixed inset-0 z-[100] pointer-events-none overflow-hidden flex items-center justify-center bg-[#050408]/95 backdrop-blur-md animate-aura-wipe"
         >
-          {/* Shockwave Ring 1 (Magenta/Lime Aura) */}
-          <div className="absolute top-1/2 left-1/2 w-56 h-56 rounded-full border-4 border-[#ec008c] shadow-[0_0_80px_#ec008c] animate-aura-shockwave" />
+          {/* Shockwave Ring 1 (Toxic Green) */}
+          <div className="absolute top-1/2 left-1/2 w-56 h-56 rounded-full border-4 border-[#39ff14] shadow-[0_0_80px_#39ff14] animate-aura-shockwave" />
 
-          {/* Shockwave Ring 2 (Lime/Purple Aura) */}
-          <div className="absolute top-1/2 left-1/2 w-56 h-56 rounded-full border-4 border-[#B2CF59] shadow-[0_0_80px_#a855f7] animate-aura-shockwave-delay" />
+          {/* Shockwave Ring 2 (Electric Purple) */}
+          <div className="absolute top-1/2 left-1/2 w-56 h-56 rounded-full border-4 border-[#a855f7] shadow-[0_0_80px_#a855f7] animate-aura-shockwave-delay" />
 
           {/* Center Ambient Glow */}
-          <div className="absolute w-[420px] h-[420px] rounded-full bg-gradient-to-tr from-[#ec008c]/40 via-purple-600/35 to-[#B2CF59]/30 blur-[90px]" />
+          <div className="absolute w-[480px] h-[480px] rounded-full bg-gradient-to-tr from-[#a855f7]/50 via-fuchsia-600/35 to-[#39ff14]/45 blur-[100px]" />
 
           {/* Slam Typography */}
           <div className="relative z-10 text-center px-6 animate-aura-text-slam select-none">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#ec008c]/20 border border-[#ec008c]/50 text-[#ec008c] text-xs font-mono font-black uppercase tracking-widest mb-4">
-              <Zap className="w-4 h-4 fill-[#ec008c]" />
-              <span>AURA SURGE DETECTED</span>
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-sm bg-[#a855f7]/25 border-2 border-[#39ff14] text-[#39ff14] ppv-sub text-xs mb-4 shadow-[4px_4px_0_#000]">
+              <Zap className="w-4 h-4 fill-[#39ff14]" />
+              <span>PPV MAIN EVENT UNLOCKED</span>
               <Sparkles className="w-4 h-4" />
             </div>
 
-            <div className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter uppercase text-white drop-shadow-[0_0_30px_rgba(236,0,140,0.8)]">
-              +1,000,000 <span className="aura-text">AURA</span>
+            <div className="text-5xl sm:text-7xl md:text-8xl ppv-title">
+              +1,000,000 <span className="ppv-title-green">AURA</span>
             </div>
 
-            <p className="mt-3 text-sm sm:text-lg font-mono font-bold tracking-widest uppercase text-[#B2CF59]">
+            <p className="mt-4 text-sm sm:text-xl ppv-sub text-[#d8b4fe]">
               ROBERT PLUMBING → ENTERING AURA BATTLES ARENA
             </p>
           </div>

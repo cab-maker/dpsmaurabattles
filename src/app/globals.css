@@ -1,72 +1,170 @@
 @import "tailwindcss";
 
 :root {
-  --background: #000000;
-  --foreground: #f4f4f5;
-  --huge-pink: #ec008c;
-  --huge-pink-dark: #b8006d;
+  color-scheme: dark;
+  --background: #050408;
+  --foreground: #ffffff;
+  --neon-purple: #a855f7;
+  --neon-green: #39ff14;
 }
 
 body {
-  background-color: #000000;
-  color: #f4f4f5;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: #050408;
+  color: #ffffff;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 
-/* Signature Huge Inc Hot Magenta Text */
-.huge-pink-text {
-  color: #ec008c;
+/* ==================== PPV HYPE POSTER TYPOGRAPHY ==================== */
+
+.ppv-title {
+  font-family: var(--font-grunge), var(--font-sports), impact, sans-serif;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 0.95;
+  text-shadow:
+    0 4px 0 #000000,
+    -2px -2px 0 #000000,
+    2px -2px 0 #000000,
+    -2px 2px 0 #000000,
+    2px 2px 0 #000000,
+    0 0 18px rgba(168, 85, 247, 0.9),
+    0 0 38px rgba(57, 255, 20, 0.35);
 }
 
-/* Aura Battles subtle neon gradient */
+.ppv-title-green {
+  font-family: var(--font-grunge), var(--font-sports), impact, sans-serif;
+  color: #39ff14;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 0.95;
+  text-shadow:
+    0 4px 0 #000000,
+    -2px -2px 0 #000000,
+    2px -2px 0 #000000,
+    -2px 2px 0 #000000,
+    2px 2px 0 #000000,
+    0 0 22px rgba(57, 255, 20, 0.85),
+    0 0 42px rgba(168, 85, 247, 0.55);
+}
+
+.ppv-title-purple {
+  font-family: var(--font-grunge), var(--font-sports), impact, sans-serif;
+  color: #d8b4fe;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 0.95;
+  text-shadow:
+    0 4px 0 #000000,
+    0 0 22px rgba(168, 85, 247, 0.95),
+    0 0 45px rgba(192, 38, 211, 0.65);
+}
+
+.ppv-sub {
+  font-family: var(--font-sports), var(--font-inter), sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Signature neon gradient text */
 .aura-text {
   background: linear-gradient(
-    135deg,
-    #ec008c 0%,
-    #ff2a85 30%,
-    #a855f7 65%,
-    #06b6d4 100%
+    115deg,
+    #39ff14 0%,
+    #a855f7 50%,
+    #f0abfc 100%
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
   display: inline-block;
+  filter: drop-shadow(0 3px 0 #000000);
 }
 
-/* Glass and minimal Huge-style panels */
-.huge-panel {
-  background: #0a0a0a;
-  border: 1px solid #1a1a1a;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+/* ==================== PPV CARDS & COLLAGE PANELS ==================== */
+
+.ppv-card {
+  background: linear-gradient(160deg, rgba(16, 11, 28, 0.96) 0%, rgba(7, 6, 12, 0.98) 100%);
+  border: 2px solid rgba(168, 85, 247, 0.45);
+  box-shadow:
+    6px 6px 0 #000000,
+    0 0 28px rgba(168, 85, 247, 0.14);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.huge-panel:hover {
-  border-color: #2e2e2e;
-  background: #0f0f0f;
+.ppv-card:hover {
+  border-color: #39ff14;
+  box-shadow:
+    8px 8px 0 #000000,
+    0 0 32px rgba(57, 255, 20, 0.24),
+    0 0 18px rgba(168, 85, 247, 0.3);
 }
 
-/* Floating pill button with specular glass highlight */
-.huge-pill-glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(220, 220, 225, 0.85) 100%);
-  color: #000000;
-  box-shadow: 
-    0 10px 30px -5px rgba(0, 0, 0, 0.8),
-    0 0 0 1px rgba(255, 255, 255, 0.3),
-    inset 0 1px 1px rgba(255, 255, 255, 1);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+.ppv-btn-green {
+  font-family: var(--font-sports), sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: #39ff14;
+  color: #050408;
+  border: 2px solid #ffffff;
+  box-shadow: 4px 4px 0 #000000, 0 0 22px rgba(57, 255, 20, 0.5);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
-.huge-pill-glass:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 
-    0 15px 35px -5px rgba(236, 0, 140, 0.25),
-    0 0 0 1px rgba(255, 255, 255, 0.5),
-    inset 0 1px 2px rgba(255, 255, 255, 1);
+.ppv-btn-green:hover {
+  background: #6bff4f;
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 #000000, 0 0 32px rgba(57, 255, 20, 0.75);
 }
 
-/* Infinite Marquee Ticker for Memes and Aura Updates */
+.ppv-btn-purple {
+  font-family: var(--font-sports), sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: #9333ea;
+  color: #ffffff;
+  border: 2px solid #d8b4fe;
+  box-shadow: 4px 4px 0 #000000, 0 0 22px rgba(168, 85, 247, 0.5);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.ppv-btn-purple:hover {
+  background: #a855f7;
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 #000000, 0 0 32px rgba(168, 85, 247, 0.8);
+}
+
+/* ==================== NATIVE MODAL <dialog> RULES (MWG) ==================== */
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(3, 2, 8, 0.88);
+  backdrop-filter: blur(8px);
+}
+
+/* ==================== RESPONSIVE ADMIN TABLE CONTAINER (MWG) ==================== */
+
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+/* ==================== MARQUEE & AURA ANIMATIONS ==================== */
+
 @keyframes marquee {
   0% { transform: translateX(0%); }
   100% { transform: translateX(-50%); }
@@ -75,7 +173,7 @@ body {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 30s linear infinite;
+  animation: marquee 28s linear infinite;
 }
 
 .animate-marquee:hover {
@@ -121,11 +219,11 @@ body {
 
 @keyframes aura-glow-pulse {
   0%, 100% {
-    text-shadow: 0 0 18px rgba(178, 207, 89, 0.75), 0 0 36px rgba(236, 0, 140, 0.45);
+    text-shadow: 0 0 18px rgba(178, 207, 89, 0.75), 0 0 36px rgba(168, 85, 247, 0.55);
     transform: scale(1);
   }
   50% {
-    text-shadow: 0 0 28px rgba(236, 0, 140, 0.9), 0 0 55px rgba(168, 85, 247, 0.75);
+    text-shadow: 0 0 28px rgba(57, 255, 20, 0.9), 0 0 55px rgba(168, 85, 247, 0.85);
     transform: scale(1.03);
   }
 }
@@ -167,16 +265,16 @@ body {
 
 /* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #000000;
+  background: #050408;
 }
 ::-webkit-scrollbar-thumb {
-  background: #262626;
+  background: #4c1d95;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #404040;
+  background: #39ff14;
 }

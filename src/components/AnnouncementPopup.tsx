@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Announcement } from '@/types/database';
-import { Bell, Flame, X, Sparkles, AlertTriangle, ArrowRight } from 'lucide-react';
+import { Bell, X, Sparkles, AlertTriangle } from 'lucide-react';
 import { playUnlockSound } from '@/lib/sounds';
 
 interface AnnouncementPopupProps {
@@ -12,6 +12,7 @@ interface AnnouncementPopupProps {
 export default function AnnouncementPopup({ announcements }: AnnouncementPopupProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   const activeAnnouncement = announcements[activeIdx] || announcements[0];
 
@@ -20,10 +21,9 @@ export default function AnnouncementPopup({ announcements }: AnnouncementPopupPr
     try {
       const dismissed = sessionStorage.getItem(`aura_announcement_dismissed_${activeAnnouncement.id}`);
       if (!dismissed) {
-        // Automatically pop up on initial arrival after a brief delay
         const timer = setTimeout(() => {
           setIsOpen(true);
-        }, 800);
+        }, 700);
         return () => clearTimeout(timer);
       }
     } catch {
@@ -31,12 +31,53 @@ export default function AnnouncementPopup({ announcements }: AnnouncementPopupPr
     }
   }, [activeAnnouncement]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!isOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [isOpen]);
+
+  // Fallback click-outside dismiss for browsers without closedby="any"
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+
+    let pressedOutside = false;
+    const isOutside = (e: PointerEvent) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+
+    const onDown = (e: PointerEvent) => {
+      pressedOutside = isOutside(e);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (pressedOutside && isOutside(e)) {
+        handleDismiss();
+      }
+    };
+
+    dialog.addEventListener('pointerdown', onDown);
+    dialog.addEventListener('pointerup', onUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', onDown);
+      dialog.removeEventListener('pointerup', onUp);
+    };
+  });
+
   if (!activeAnnouncement) return null;
 
   const handleDismiss = () => {
     try {
       sessionStorage.setItem(`aura_announcement_dismissed_${activeAnnouncement.id}`, 'true');
-    } catch {}
+    } catch {
+      // ignore
+    }
     setIsOpen(false);
   };
 
@@ -50,127 +91,104 @@ export default function AnnouncementPopup({ announcements }: AnnouncementPopupPr
 
   return (
     <>
-      {/* Floating Pill in Bottom-Right to re-open announcements anytime */}
       <button
+        type="button"
         onClick={handleOpen}
-        title="View Official School Announcement"
-        className="fixed bottom-5 right-5 z-40 px-3.5 py-2 rounded-full bg-[#0d0d0d]/90 backdrop-blur-md border border-neutral-800 hover:border-[#ec008c] text-white text-xs font-bold flex items-center gap-2 shadow-2xl transition-all cursor-pointer group hover:scale-105 active:scale-95"
+        title="View School Announcements"
+        className="fixed bottom-5 right-5 z-40 px-4 py-2 rounded-sm bg-[#0c0816]/95 border-2 border-[#39ff14] hover:bg-[#39ff14] hover:text-black text-white ppv-sub text-xs flex items-center gap-2 shadow-[4px_4px_0_#000,0_0_20px_rgba(57,255,20,0.4)] transition-all cursor-pointer active:scale-95"
       >
-        <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ec008c] opacity-75" />
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-[#ec008c]" />
-        </span>
-        <span className="text-[11px] font-mono tracking-tight group-hover:text-[#ec008c] transition-colors">
-          Announcement
-        </span>
-        <Bell className="w-3.5 h-3.5 text-neutral-400 group-hover:text-white" />
+        <Bell className="w-3.5 h-3.5 text-[#a855f7]" />
+        <span>ALERTS ({announcements.length})</span>
       </button>
 
-      {/* Modal Popup Overlay */}
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-          <div
-            className="w-full max-w-lg rounded-3xl bg-[#0a0a0a] border border-neutral-800 p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.9)] relative overflow-hidden"
-            role="dialog"
-            aria-modal="true"
+      <dialog
+        ref={dialogRef}
+        onClose={handleDismiss}
+        {...({ closedby: 'any' } as Record<string, string>)}
+        aria-labelledby="ppv-announcement-title"
+        className="m-auto w-[min(92vw,32rem)] rounded-sm bg-[#0b0714] border-2 border-[#39ff14] p-0 text-white shadow-[8px_8px_0_#000,0_0_50px_rgba(168,85,247,0.45)] overflow-hidden"
+      >
+        <div
+          className={`h-2 w-full ${
+            isUrgent ? 'bg-red-500' : isHigh ? 'bg-[#39ff14]' : 'bg-[#a855f7]'
+          }`}
+        />
+
+        <div className="p-6 sm:p-8 relative">
+          <button
+            type="button"
+            onClick={handleDismiss}
+            className="absolute top-4 right-4 p-2 rounded-sm bg-black border border-white/20 text-neutral-300 hover:text-[#39ff14] hover:border-[#39ff14] transition-colors cursor-pointer"
+            aria-label="Close Announcement"
           >
-            {/* Top Glowing Header Accent */}
-            <div
-              className={`absolute top-0 left-0 right-0 h-1.5 ${
+            <X className="w-4 h-4" />
+          </button>
+
+          <div className="flex items-center gap-2 mb-4 pr-10">
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-sm ppv-sub text-[11px] border ${
                 isUrgent
-                  ? 'bg-red-500'
-                  : isHigh
-                  ? 'bg-amber-400'
-                  : 'bg-[#ec008c]'
+                  ? 'bg-red-950 text-red-300 border-red-500'
+                  : 'bg-[#a855f7]/20 text-[#d8b4fe] border-[#a855f7]'
               }`}
-            />
-
-            {/* Close Icon */}
-            <button
-              onClick={handleDismiss}
-              className="absolute top-4 right-4 p-2 rounded-full bg-neutral-900 text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
-              aria-label="Close Announcement"
             >
-              <X className="w-4 h-4" />
-            </button>
+              {isUrgent ? <AlertTriangle className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
+              {isUrgent ? 'URGENT BULLETIN' : 'ARENA BULLETIN'}
+            </span>
 
-            {/* Category / Urgency Badge */}
-            <div className="flex items-center gap-2 mb-4">
-              <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                  isUrgent
-                    ? 'bg-red-950 text-red-400 border border-red-800'
-                    : isHigh
-                    ? 'bg-amber-950 text-amber-300 border border-amber-800'
-                    : 'bg-[#ec008c]/20 text-[#ec008c] border border-[#ec008c]/30'
-                }`}
-              >
-                {isUrgent ? <AlertTriangle className="w-3 h-3" /> : <Bell className="w-3 h-3" />}
-                {isUrgent ? 'URGENT NOTICE' : 'OFFICIAL ANNOUNCEMENT'}
+            {activeAnnouncement.is_pinned && (
+              <span className="text-[11px] ppv-sub text-[#39ff14] flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5" /> PINNED
               </span>
-
-              {activeAnnouncement.is_pinned && (
-                <span className="text-[10px] font-black text-amber-400 flex items-center gap-1 uppercase tracking-wider">
-                  <Sparkles className="w-3 h-3" /> Pinned
-                </span>
-              )}
-
-              <span className="text-[10px] font-mono text-neutral-500 ml-auto mr-8">
-                {new Date(activeAnnouncement.created_at).toLocaleDateString(undefined, {
-                  month: 'short',
-                  day: 'numeric',
-                })}
-              </span>
-            </div>
-
-            {/* Announcement Title */}
-            <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug mb-3">
-              {activeAnnouncement.title}
-            </h3>
-
-            {/* Announcement Body */}
-            <div className="text-xs sm:text-sm text-neutral-300 leading-relaxed max-h-60 overflow-y-auto pr-1 mb-6">
-              {activeAnnouncement.message}
-            </div>
-
-            {/* Multiple Announcement Navigation if more than 1 */}
-            {announcements.length > 1 && (
-              <div className="flex items-center justify-between text-xs text-neutral-500 mb-4 pt-3 border-t border-neutral-900">
-                <span>
-                  Notice {activeIdx + 1} of {announcements.length}
-                </span>
-                <div className="flex gap-2">
-                  <button
-                    disabled={activeIdx === 0}
-                    onClick={() => setActiveIdx((i) => i - 1)}
-                    className="px-2 py-1 rounded bg-neutral-900 text-white disabled:opacity-30 text-xs font-bold cursor-pointer"
-                  >
-                    Prev
-                  </button>
-                  <button
-                    disabled={activeIdx === announcements.length - 1}
-                    onClick={() => setActiveIdx((i) => i + 1)}
-                    className="px-2 py-1 rounded bg-neutral-900 text-white disabled:opacity-30 text-xs font-bold cursor-pointer"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
             )}
+          </div>
 
-            {/* Action Button */}
-            <div className="flex items-center justify-end gap-3">
-              <button
-                onClick={handleDismiss}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-black tracking-tight transition-all active:scale-95 shadow-md cursor-pointer"
-              >
-                Acknowledge & Close
-              </button>
+          <h1 id="ppv-announcement-title" className="text-2xl sm:text-3xl ppv-title mb-3 leading-tight">
+            {activeAnnouncement.title}
+          </h1>
+
+          <div className="text-sm text-neutral-200 leading-relaxed max-h-60 overflow-y-auto pr-1 mb-6 font-medium">
+            {activeAnnouncement.message}
+          </div>
+
+          {announcements.length > 1 && (
+            <div className="flex items-center justify-between text-xs text-neutral-400 mb-4 pt-3 border-t border-white/10">
+              <span className="ppv-sub">
+                NOTICE {activeIdx + 1} OF {announcements.length}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={activeIdx === 0}
+                  onClick={() => setActiveIdx((i) => i - 1)}
+                  className="px-3 py-1 rounded-sm bg-black border border-white/20 text-white disabled:opacity-30 ppv-sub text-xs cursor-pointer"
+                >
+                  Prev
+                </button>
+                <button
+                  type="button"
+                  disabled={activeIdx === announcements.length - 1}
+                  onClick={() => setActiveIdx((i) => i + 1)}
+                  className="px-3 py-1 rounded-sm bg-black border border-white/20 text-white disabled:opacity-30 ppv-sub text-xs cursor-pointer"
+                >
+                  Next
+                </button>
+              </div>
             </div>
+          )}
 
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={handleDismiss}
+              autoFocus
+              className="ppv-btn-green px-6 py-2.5 rounded-sm text-sm cursor-pointer w-full sm:w-auto"
+            >
+              GOT IT — ENTER ARENA
+            </button>
           </div>
         </div>
-      )}
+      </dialog>
     </>
   );
 }

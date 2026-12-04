@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { BattleCategory } from '@/types/database';
-import { Flame, Zap, CheckCircle2, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
+import { Flame, Zap, CheckCircle2, ArrowRight, Loader2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 export default function SubmitBattleForm() {
@@ -21,15 +21,15 @@ export default function SubmitBattleForm() {
     setError(null);
 
     if (!personOne.trim()) {
-      setError('Please provide the name of Person 1.');
+      setError('Enter Fighter 1 name.');
       return;
     }
     if (!personTwo.trim()) {
-      setError('Please provide the name of Person 2.');
+      setError('Enter Fighter 2 name.');
       return;
     }
     if (personOne.trim().toLowerCase() === personTwo.trim().toLowerCase()) {
-      setError('Contestants must be two distinct individuals.');
+      setError('Pick two different people.');
       return;
     }
 
@@ -58,7 +58,7 @@ export default function SubmitBattleForm() {
         particleCount: 80,
         spread: 60,
         origin: { y: 0.6 },
-        colors: ['#ec008c', '#ffffff', '#a855f7'],
+        colors: ['#39ff14', '#a855f7', '#ffffff'],
       });
     } catch (err: any) {
       setError(err.message || 'Something went wrong. Please try again.');
@@ -77,32 +77,33 @@ export default function SubmitBattleForm() {
 
   if (submitted) {
     return (
-      <div className="rounded-3xl p-8 sm:p-12 text-center max-w-lg mx-auto bg-[#0a0a0a] border border-neutral-900 shadow-2xl relative overflow-hidden">
-        <div className="w-16 h-16 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center mx-auto mb-6">
-          <CheckCircle2 className="w-8 h-8 text-[#ec008c]" />
+      <div className="ppv-card rounded-sm p-8 sm:p-10 text-center max-w-lg mx-auto">
+        <div className="w-16 h-16 rounded-sm bg-black border-2 border-[#39ff14] flex items-center justify-center mx-auto mb-5 shadow-[0_0_25px_rgba(57,255,20,0.4)]">
+          <CheckCircle2 className="w-8 h-8 text-[#39ff14]" />
         </div>
 
-        <h3 className="text-3xl font-black text-white mb-2 tracking-tight">
-          Battle Registered.
+        <h3 className="text-3xl sm:text-4xl ppv-title mb-2">
+          MATCH SENT!
         </h3>
 
-        <p className="text-xs sm:text-sm text-neutral-400 mb-8 leading-relaxed">
-          Your challenge between <strong className="text-white">{personOne}</strong> and{' '}
-          <strong className="text-white">{personTwo}</strong> is pending administrative review. The school coordinator will assign an arena and schedule the showdown!
+        <p className="text-sm text-neutral-300 mb-7">
+          <strong className="text-[#d8b4fe]">{personOne}</strong> vs{' '}
+          <strong className="text-[#39ff14]">{personTwo}</strong> is waiting for admin approval.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <button
+            type="button"
             onClick={resetForm}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold transition-all"
+            className="ppv-btn-purple w-full sm:w-auto px-5 py-2.5 rounded-sm text-xs cursor-pointer"
           >
-            Submit Another
+            SUBMIT ANOTHER
           </button>
           <Link
             href="/battles"
-            className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-black transition-all flex items-center justify-center gap-1.5"
+            className="ppv-btn-green w-full sm:w-auto px-5 py-2.5 rounded-sm text-xs inline-flex items-center justify-center gap-1.5"
           >
-            <span>View Current Battles</span>
+            <span>VIEW FIGHT CARD</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -111,145 +112,116 @@ export default function SubmitBattleForm() {
   }
 
   return (
-    <div className="rounded-3xl p-6 sm:p-12 max-w-2xl mx-auto bg-[#0a0a0a] border border-neutral-900 shadow-2xl relative overflow-hidden">
+    <div className="ppv-card rounded-sm p-6 sm:p-10 max-w-xl mx-auto">
       
-      {/* Header */}
-      <div className="mb-10 pb-6 border-b border-neutral-900">
-        <span className="text-xs font-black uppercase tracking-widest text-[#ec008c] block mb-2">
-          New Challenge
+      <div className="mb-7 pb-4 border-b border-white/15">
+        <span className="ppv-sub text-xs text-[#39ff14] block mb-1">
+          BOOK A MATCH
         </span>
-        <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tighter">
-          Propose Battle.
-        </h2>
-        <p className="text-xs sm:text-sm text-neutral-400 mt-2 font-medium">
-          Nominate two contenders for a sanctioned school showdown.
-        </p>
+        <h1 className="text-3xl sm:text-5xl ppv-title">
+          START A <span className="ppv-title-green">BATTLE</span>
+        </h1>
       </div>
 
       {error && (
-        <div className="mb-6 p-4 rounded-xl bg-red-950/40 border border-red-800 text-red-300 text-xs sm:text-sm font-mono">
+        <div className="mb-5 p-3 rounded-sm bg-red-950/70 border border-red-500 text-red-200 text-xs font-mono">
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-5">
         
-        {/* Contestants Input */}
+        {/* Fighter Names */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
-              Person 1
+            <label className="block ppv-sub text-xs text-[#d8b4fe] mb-1.5">
+              FIGHTER 1 (PURPLE)
             </label>
             <input
               type="text"
               required
-              placeholder="e.g. Alex"
+              placeholder="Name 1"
               value={personOne}
               onChange={(e) => setPersonOne(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-black border border-neutral-800 focus:border-[#ec008c] text-white placeholder-neutral-600 text-sm outline-none transition-all"
+              className="w-full px-3.5 py-2.5 rounded-sm bg-black border-2 border-[#a855f7]/50 focus:border-[#a855f7] text-white placeholder-neutral-500 text-sm outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
-              Person 2
+            <label className="block ppv-sub text-xs text-[#39ff14] mb-1.5">
+              FIGHTER 2 (GREEN)
             </label>
             <input
               type="text"
               required
-              placeholder="e.g. Jordan"
+              placeholder="Name 2"
               value={personTwo}
               onChange={(e) => setPersonTwo(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-black border border-neutral-800 focus:border-[#ec008c] text-white placeholder-neutral-600 text-sm outline-none transition-all"
+              className="w-full px-3.5 py-2.5 rounded-sm bg-black border-2 border-[#39ff14]/50 focus:border-[#39ff14] text-white placeholder-neutral-500 text-sm outline-none"
             />
           </div>
         </div>
 
-        {/* Category Selection Cards */}
+        {/* Simple Type Picker */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-3">
-            Category
+          <label className="block ppv-sub text-xs text-neutral-300 mb-2">
+            BATTLE TYPE
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            
-            {/* Aura Battle Card */}
-            <div
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
               onClick={() => setCategory('Aura Battle')}
-              className={`cursor-pointer rounded-2xl p-5 border transition-all ${
+              className={`p-3.5 rounded-sm border-2 flex items-center justify-center gap-2 ppv-sub text-sm cursor-pointer transition-all ${
                 category === 'Aura Battle'
-                  ? 'bg-neutral-900 border-[#ec008c] shadow-lg shadow-[#ec008c]/10'
-                  : 'bg-black border-neutral-900 hover:border-neutral-800'
+                  ? 'bg-[#a855f7]/25 border-[#39ff14] text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]'
+                  : 'bg-black border-white/15 text-neutral-400 hover:border-white/40'
               }`}
             >
-              <div className="flex items-center gap-3 mb-2">
-                <div className={`p-2 rounded-xl ${category === 'Aura Battle' ? 'bg-[#ec008c]/20 text-[#ec008c]' : 'bg-neutral-900 text-neutral-500'}`}>
-                  <Zap className="w-5 h-5" />
-                </div>
-                <h4 className="font-black text-white text-base tracking-tight">Aura Battle</h4>
-              </div>
-              <p className="text-xs text-neutral-500 leading-relaxed font-medium">
-                Clash of charisma, swagger, social presence, and pure confidence.
-              </p>
-            </div>
+              <Zap className="w-4 h-4 text-[#39ff14]" />
+              <span>AURA BATTLE</span>
+            </button>
 
-            {/* Mog Battle Card */}
-            <div
+            <button
+              type="button"
               onClick={() => setCategory('Mog Battle')}
-              className={`cursor-pointer rounded-2xl p-5 border transition-all ${
+              className={`p-3.5 rounded-sm border-2 flex items-center justify-center gap-2 ppv-sub text-sm cursor-pointer transition-all ${
                 category === 'Mog Battle'
-                  ? 'bg-neutral-900 border-[#ec008c] shadow-lg shadow-[#ec008c]/10'
-                  : 'bg-black border-neutral-900 hover:border-neutral-800'
+                  ? 'bg-[#39ff14]/20 border-[#39ff14] text-[#39ff14] shadow-[0_0_20px_rgba(57,255,20,0.3)]'
+                  : 'bg-black border-white/15 text-neutral-400 hover:border-white/40'
               }`}
             >
-              <div className="flex items-center gap-3 mb-2">
-                <div className={`p-2 rounded-xl ${category === 'Mog Battle' ? 'bg-[#ec008c]/20 text-[#ec008c]' : 'bg-neutral-900 text-neutral-500'}`}>
-                  <Flame className="w-5 h-5" />
-                </div>
-                <h4 className="font-black text-white text-base tracking-tight">Mog Battle</h4>
-              </div>
-              <p className="text-xs text-neutral-500 leading-relaxed font-medium">
-                Showdown of style, outfit drip, grand entrance, and presence.
-              </p>
-            </div>
-
+              <Flame className="w-4 h-4 text-[#a855f7]" />
+              <span>MOG BATTLE</span>
+            </button>
           </div>
         </div>
 
-        {/* Optional Description */}
+        {/* Optional Note */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
-            Context <span className="text-neutral-600 lowercase font-normal">(optional)</span>
+          <label className="block ppv-sub text-xs text-neutral-300 mb-1.5">
+            NOTE (OPTIONAL)
           </label>
-          <textarea
-            rows={3}
-            placeholder="Why is this battle happening? e.g. Who has the better morning entrance walk?"
+          <input
+            type="text"
+            placeholder="Reason or hype line..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl bg-black border border-neutral-800 focus:border-[#ec008c] text-white placeholder-neutral-600 text-sm outline-none transition-all resize-none"
+            className="w-full px-3.5 py-2.5 rounded-sm bg-black border border-white/20 focus:border-[#39ff14] text-white placeholder-neutral-500 text-sm outline-none"
           />
         </div>
 
-        {/* Guidelines */}
-        <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 flex items-start gap-3 text-xs text-neutral-500">
-          <ShieldCheck className="w-4 h-4 text-[#ec008c] shrink-0 mt-0.5" />
-          <span>
-            Aura Arena is strictly voluntary, friendly, and respectful. Harmful or malicious nominations will be permanently discarded.
-          </span>
-        </div>
-
-        {/* Submit CTA */}
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-4 rounded-full bg-white text-black hover:bg-neutral-200 active:scale-98 font-black text-sm tracking-tight transition-all disabled:opacity-40 flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+          className="ppv-btn-green w-full py-3.5 rounded-sm text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
         >
           {loading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Registering Submission...</span>
+              <span>SENDING...</span>
             </>
           ) : (
-            <span>Submit Battle for Approval</span>
+            <span>SEND BATTLE REQUEST →</span>
           )}
         </button>
 

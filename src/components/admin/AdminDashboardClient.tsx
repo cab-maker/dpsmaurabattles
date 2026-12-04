@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
   ShieldCheck,
@@ -8,26 +8,22 @@ import {
   Trophy,
   MapPin,
   Bell,
-  LogOut,
   Plus,
   CheckCircle,
-  XCircle,
-  Award,
   Trash2,
   Edit2,
   RefreshCw,
   ExternalLink,
-  Flame,
-  Zap,
   Calendar,
-  Clock,
   Sparkles,
+  LogOut,
+  X,
 } from 'lucide-react';
-import { Battle, Location, LeaderboardEntry, Announcement, AdminStats, Meme } from '@/types/database';
+import { Battle, BattleCategory, Location, LeaderboardEntry, Announcement, AdminStats, Meme } from '@/types/database';
 import { formatScheduledDate, toDatetimeLocal } from '@/lib/dateUtils';
 
 export default function AdminDashboardClient() {
-  const [activeTab, setActiveTab] = useState<'battles' | 'leaderboard' | 'locations' | 'announcements' | 'memes'>('battles');
+  const [activeTab, setActiveTab] = useState<'battles' | 'leaderboard' | 'announcements' | 'locations' | 'memes'>('battles');
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [battles, setBattles] = useState<Battle[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
@@ -37,45 +33,66 @@ export default function AdminDashboardClient() {
   const [loading, setLoading] = useState(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Meme Form State
-  const [newMemeTitle, setNewMemeTitle] = useState('');
-  const [newMemeSubtitle, setNewMemeSubtitle] = useState('');
-  const [newMemeImageUrl, setNewMemeImageUrl] = useState('');
-  const [newMemeCaption, setNewMemeCaption] = useState('');
-  const [newMemePinned, setNewMemePinned] = useState(false);
+  // Direct Admin Create Battle Form
+  const [createP1, setCreateP1] = useState('');
+  const [createP2, setCreateP2] = useState('');
+  const [createCat, setCreateCat] = useState<BattleCategory>('Aura Battle');
+  const [createStatus, setCreateStatus] = useState<'Upcoming' | 'Live'>('Upcoming');
+  const [isCreatingBattle, setIsCreatingBattle] = useState(false);
 
-  // Quick Approval Modal State (Date + Location)
+  // Modals State + Native Dialog Refs
   const [approvalModalBattle, setApprovalModalBattle] = useState<Battle | null>(null);
   const [approveLocationId, setApproveLocationId] = useState('');
   const [approveScheduledDate, setApproveScheduledDate] = useState('');
   const [approveStatus, setApproveStatus] = useState<'Upcoming' | 'Live'>('Upcoming');
+  const approvalDialogRef = useRef<HTMLDialogElement>(null);
 
-  // Winner Modal State
   const [winnerModalBattle, setWinnerModalBattle] = useState<Battle | null>(null);
   const [selectedWinner, setSelectedWinner] = useState('');
+  const winnerDialogRef = useRef<HTMLDialogElement>(null);
 
-  // Reschedule Date Modal State
   const [rescheduleBattle, setRescheduleBattle] = useState<Battle | null>(null);
   const [rescheduleDate, setRescheduleDate] = useState('');
   const [isSavingSchedule, setIsSavingSchedule] = useState(false);
+  const rescheduleDialogRef = useRef<HTMLDialogElement>(null);
 
-  // Location Form State
+  // Quick Add Forms
   const [newLocName, setNewLocName] = useState('');
-  const [newLocDesc, setNewLocDesc] = useState('');
-
-  // Student Form State
   const [newStudentName, setNewStudentName] = useState('');
   const [newStudentWins, setNewStudentWins] = useState(0);
-
-  // Announcement Form State
   const [newAnnTitle, setNewAnnTitle] = useState('');
   const [newAnnMessage, setNewAnnMessage] = useState('');
   const [newAnnPriority, setNewAnnPriority] = useState<'Normal' | 'High' | 'Urgent'>('Normal');
   const [newAnnPinned, setNewAnnPinned] = useState(false);
+  const [newMemeTitle, setNewMemeTitle] = useState('');
+  const [newMemeImageUrl, setNewMemeImageUrl] = useState('');
+  const [newMemeSubtitle, setNewMemeSubtitle] = useState('');
+
+  // Sync React modal state with native <dialog> top-layer modal (MWG dialog guide)
+  useEffect(() => {
+    const dlg = approvalDialogRef.current;
+    if (!dlg) return;
+    if (approvalModalBattle && !dlg.open) dlg.showModal();
+    if (!approvalModalBattle && dlg.open) dlg.close();
+  }, [approvalModalBattle]);
+
+  useEffect(() => {
+    const dlg = winnerDialogRef.current;
+    if (!dlg) return;
+    if (winnerModalBattle && !dlg.open) dlg.showModal();
+    if (!winnerModalBattle && dlg.open) dlg.close();
+  }, [winnerModalBattle]);
+
+  useEffect(() => {
+    const dlg = rescheduleDialogRef.current;
+    if (!dlg) return;
+    if (rescheduleBattle && !dlg.open) dlg.showModal();
+    if (!rescheduleBattle && dlg.open) dlg.close();
+  }, [rescheduleBattle]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
+    setTimeout(() => setToastMessage(null), 3500);
   };
 
   const fetchData = async () => {
@@ -97,7 +114,7 @@ export default function AdminDashboardClient() {
       if (resAnn.announcements) setAnnouncements(resAnn.announcements);
       if (resMemes?.memes) setMemes(resMemes.memes);
     } catch {
-      showToast('Error loading administrative records.');
+      showToast('Failed to load admin data.');
     } finally {
       setLoading(false);
     }
@@ -112,7 +129,35 @@ export default function AdminDashboardClient() {
     window.location.reload();
   };
 
-  // Dedicated One-Click Approval Dialog submit
+  const handleCreateBattle = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!createP1.trim() || !createP2.trim()) return;
+    setIsCreatingBattle(true);
+    try {
+      const res = await fetch('/api/admin/battles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          person_one: createP1.trim(),
+          person_two: createP2.trim(),
+          category: createCat,
+          status: createStatus,
+          location_id: locations[0]?.id || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not create battle');
+      setCreateP1('');
+      setCreateP2('');
+      showToast('✓ Battle created!');
+      fetchData();
+    } catch (err: any) {
+      showToast(err.message);
+    } finally {
+      setIsCreatingBattle(false);
+    }
+  };
+
   const confirmApproval = async () => {
     if (!approvalModalBattle) return;
     try {
@@ -128,16 +173,15 @@ export default function AdminDashboardClient() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-
-      showToast(`✓ Battle Approved as ${approveStatus}! Now live on public board.`);
+      showToast(`✓ Approved as ${approveStatus}!`);
       setApprovalModalBattle(null);
       fetchData();
     } catch (err: any) {
-      showToast(err.message || 'Failed to approve battle');
+      showToast(err.message || 'Failed to approve');
     }
   };
 
-  const updateBattleField = async (id: string, updates: Record<string, any>) => {
+  const updateBattleField = async (id: string, updates: Record<string, unknown>) => {
     try {
       const res = await fetch('/api/admin/battles', {
         method: 'PATCH',
@@ -146,10 +190,10 @@ export default function AdminDashboardClient() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      showToast('Battle updated.');
+      showToast('✓ Saved!');
       fetchData();
     } catch (err: any) {
-      showToast(err.message || 'Failed to update battle');
+      showToast(err.message || 'Update failed');
     }
   };
 
@@ -164,16 +208,13 @@ export default function AdminDashboardClient() {
     try {
       const newScheduledAt = rescheduleDate ? new Date(rescheduleDate).toISOString() : null;
       await updateBattleField(rescheduleBattle.id, { scheduled_at: newScheduledAt });
-      showToast(newScheduledAt ? '✓ Match date updated!' : '✓ Match date cleared (set to TBA).');
       setRescheduleBattle(null);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to update match date');
     } finally {
       setIsSavingSchedule(false);
     }
   };
 
-  const setQuickPresetTime = (hours: number, minutes: number, daysFromNow: number = 0) => {
+  const setQuickPresetTime = (hours: number, minutes: number, daysFromNow = 0) => {
     const d = new Date();
     d.setDate(d.getDate() + daysFromNow);
     d.setHours(hours, minutes, 0, 0);
@@ -181,10 +222,10 @@ export default function AdminDashboardClient() {
   };
 
   const deleteBattle = async (id: string) => {
-    if (!confirm('Permanently delete this battle?')) return;
+    if (!confirm('Delete this battle?')) return;
     try {
       const res = await fetch(`/api/admin/battles?id=${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Failed to delete battle');
+      if (!res.ok) throw new Error('Failed to delete');
       showToast('Battle deleted.');
       fetchData();
     } catch (err: any) {
@@ -206,64 +247,31 @@ export default function AdminDashboardClient() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-
-      showToast(`🏆 ${selectedWinner} crowned victor! Leaderboard updated.`);
+      showToast(`🏆 ${selectedWinner} won! (+1 Win)`);
       setWinnerModalBattle(null);
       setSelectedWinner('');
       fetchData();
     } catch (err: any) {
-      showToast(err.message || 'Failed to award winner');
+      showToast(err.message || 'Failed to save winner');
     }
   };
 
   const revertCompletion = async (id: string) => {
-    if (!confirm('Revert this win? The win will be subtracted from the leaderboard.')) return;
+    if (!confirm('Undo this win? (-1 Win from leaderboard)')) return;
     try {
       const res = await fetch('/api/admin/battles', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, action: 'revert_completion' }),
       });
-      if (!res.ok) throw new Error('Failed to revert win');
-      showToast('Win reverted.');
+      if (!res.ok) throw new Error('Failed to undo');
+      showToast('Win undone.');
       fetchData();
     } catch (err: any) {
       showToast(err.message);
     }
   };
 
-  // Location Actions
-  const createLocation = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newLocName.trim()) return;
-    try {
-      const res = await fetch('/api/admin/locations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: newLocName.trim(), description: newLocDesc.trim() || null }),
-      });
-      if (!res.ok) throw new Error('Failed to create location');
-      setNewLocName('');
-      setNewLocDesc('');
-      showToast('Location saved.');
-      fetchData();
-    } catch (err: any) {
-      showToast(err.message);
-    }
-  };
-
-  const deleteLocation = async (id: string) => {
-    if (!confirm('Delete this location?')) return;
-    try {
-      await fetch(`/api/admin/locations?id=${id}`, { method: 'DELETE' });
-      showToast('Location removed.');
-      fetchData();
-    } catch (err: any) {
-      showToast(err.message);
-    }
-  };
-
-  // Leaderboard Actions
   const createStudent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStudentName.trim()) return;
@@ -273,10 +281,10 @@ export default function AdminDashboardClient() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ student_name: newStudentName.trim(), total_wins: newStudentWins }),
       });
-      if (!res.ok) throw new Error('Failed to add student');
+      if (!res.ok) throw new Error('Failed to add person');
       setNewStudentName('');
       setNewStudentWins(0);
-      showToast('Student added to leaderboard.');
+      showToast('✓ Added to rankings!');
       fetchData();
     } catch (err: any) {
       showToast(err.message);
@@ -297,17 +305,16 @@ export default function AdminDashboardClient() {
   };
 
   const deleteStudent = async (id: string) => {
-    if (!confirm('Remove student?')) return;
+    if (!confirm('Delete from rankings?')) return;
     try {
       await fetch(`/api/admin/leaderboard?id=${id}`, { method: 'DELETE' });
-      showToast('Student removed.');
+      showToast('Removed.');
       fetchData();
     } catch (err: any) {
       showToast(err.message);
     }
   };
 
-  // Announcement Actions
   const createAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newAnnTitle.trim() || !newAnnMessage.trim()) return;
@@ -322,11 +329,11 @@ export default function AdminDashboardClient() {
           is_pinned: newAnnPinned,
         }),
       });
-      if (!res.ok) throw new Error('Failed to create announcement');
+      if (!res.ok) throw new Error('Failed to post');
       setNewAnnTitle('');
       setNewAnnMessage('');
       setNewAnnPinned(false);
-      showToast('Announcement posted to homepage!');
+      showToast('✓ Popup posted!');
       fetchData();
     } catch (err: any) {
       showToast(err.message);
@@ -340,7 +347,6 @@ export default function AdminDashboardClient() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, is_pinned: !currentPin }),
       });
-      showToast('Pinned status updated.');
       fetchData();
     } catch (err: any) {
       showToast(err.message);
@@ -348,10 +354,39 @@ export default function AdminDashboardClient() {
   };
 
   const deleteAnnouncement = async (id: string) => {
-    if (!confirm('Delete announcement?')) return;
+    if (!confirm('Delete popup?')) return;
     try {
       await fetch(`/api/admin/announcements?id=${id}`, { method: 'DELETE' });
-      showToast('Announcement removed.');
+      showToast('Deleted.');
+      fetchData();
+    } catch (err: any) {
+      showToast(err.message);
+    }
+  };
+
+  const createLocation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newLocName.trim()) return;
+    try {
+      const res = await fetch('/api/admin/locations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newLocName.trim(), description: null }),
+      });
+      if (!res.ok) throw new Error('Failed to save spot');
+      setNewLocName('');
+      showToast('✓ Spot added!');
+      fetchData();
+    } catch (err: any) {
+      showToast(err.message);
+    }
+  };
+
+  const deleteLocation = async (id: string) => {
+    if (!confirm('Remove this spot?')) return;
+    try {
+      await fetch(`/api/admin/locations?id=${id}`, { method: 'DELETE' });
+      showToast('Removed.');
       fetchData();
     } catch (err: any) {
       showToast(err.message);
@@ -360,10 +395,7 @@ export default function AdminDashboardClient() {
 
   const createMeme = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMemeTitle.trim() || !newMemeImageUrl.trim()) {
-      showToast('Title and Image/GIF URL are required.');
-      return;
-    }
+    if (!newMemeTitle.trim() || !newMemeImageUrl.trim()) return;
     try {
       const res = await fetch('/api/admin/memes', {
         method: 'POST',
@@ -372,40 +404,35 @@ export default function AdminDashboardClient() {
           title: newMemeTitle.trim(),
           subtitle: newMemeSubtitle.trim() || null,
           image_url: newMemeImageUrl.trim(),
-          caption: newMemeCaption.trim() || null,
-          is_pinned: newMemePinned,
+          caption: null,
+          is_pinned: false,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-
-      showToast('✓ Meme / GIF published to the carousel!');
+      showToast('✓ Meme added!');
       setNewMemeTitle('');
       setNewMemeSubtitle('');
       setNewMemeImageUrl('');
-      setNewMemeCaption('');
-      setNewMemePinned(false);
       fetchData();
     } catch (err: any) {
-      showToast(err.message || 'Failed to publish meme');
+      showToast(err.message || 'Failed to post meme');
     }
   };
 
   const deleteMeme = async (id: string) => {
-    if (!confirm('Delete this meme from the carousel?')) return;
+    if (!confirm('Delete meme?')) return;
     try {
       const res = await fetch('/api/admin/memes', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-
+      if (!res.ok) throw new Error('Failed to delete');
       showToast('Meme removed.');
       fetchData();
     } catch (err: any) {
-      showToast(err.message || 'Failed to remove meme');
+      showToast(err.message);
     }
   };
 
@@ -413,28 +440,42 @@ export default function AdminDashboardClient() {
   const activeAndLiveBattles = battles.filter((b) => b.status === 'Upcoming' || b.status === 'Live');
   const completedBattles = battles.filter((b) => b.status === 'Completed');
 
+  const tabs = [
+    { id: 'battles' as const, label: 'BATTLES', icon: Swords, badge: pendingBattles.length > 0 ? pendingBattles.length : undefined },
+    { id: 'leaderboard' as const, label: 'WINNERS', icon: Trophy },
+    { id: 'announcements' as const, label: 'POPUPS', icon: Bell },
+    { id: 'locations' as const, label: 'SPOTS', icon: MapPin },
+    { id: 'memes' as const, label: 'MEMES', icon: Sparkles },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#060709] pb-24 text-neutral-200">
-      
-      {/* Toast Alert */}
+    <div className="min-h-screen bg-[#050408] pb-20 text-white relative overflow-x-hidden">
+      {/* Subtle Stormy Backdrop */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 bg-cover bg-center opacity-15 pointer-events-none"
+        style={{ backgroundImage: "url('/ppv-storm-bg.jpg')" }}
+      />
+
+      {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-xs shadow-2xl border border-white/20 flex items-center gap-2">
-          <CheckCircle className="w-4 h-4 text-emerald-300" />
+        <div className="fixed bottom-5 right-5 z-50 px-5 py-3 rounded-sm bg-[#39ff14] text-black ppv-sub text-xs shadow-[4px_4px_0_#000] border-2 border-white flex items-center gap-2">
+          <CheckCircle className="w-4 h-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Top Header */}
-      <header className="border-b border-white/[0.08] bg-[#090b10] px-4 sm:px-8 py-4 flex items-center justify-between sticky top-0 z-40">
+      {/* Simple Top Bar */}
+      <header className="border-b-2 border-[#a855f7]/60 bg-[#080510]/95 backdrop-blur-md px-4 sm:px-8 py-4 flex items-center justify-between sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
+          <ShieldCheck className="w-7 h-7 text-[#39ff14] shrink-0" />
           <div>
-            <h1 className="text-base font-bold text-white flex items-center gap-2">
-              DPSM <span className="aura-text">Aura</span> Battles Administration
+            <h1 className="text-xl sm:text-2xl ppv-title">
+              SIMPLE <span className="ppv-title-green">ADMIN</span>
             </h1>
-            <p className="text-[11px] text-neutral-400">Easy Approval, Schedule & Leaderboard Manager</p>
+            <p className="text-[11px] ppv-sub text-[#d8b4fe]">
+              EASY BATTLES, DATES &amp; WINNERS
+            </p>
           </div>
         </div>
 
@@ -442,444 +483,362 @@ export default function AdminDashboardClient() {
           <Link
             href="/battles"
             target="_blank"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-neutral-300 text-xs font-semibold"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-black border border-[#a855f7]/60 text-white hover:border-[#39ff14] ppv-sub text-xs"
           >
-            <span>View Public Board</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <span>SITE</span>
+            <ExternalLink className="w-3.5 h-3.5 text-[#39ff14]" />
           </Link>
           <button
+            type="button"
             onClick={fetchData}
-            title="Refresh Data"
-            className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-neutral-300 transition-colors"
+            title="Refresh"
+            className="p-2 rounded-sm bg-black border border-white/20 text-neutral-300 hover:text-[#39ff14] cursor-pointer"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button
+            type="button"
             onClick={handleLogout}
-            className="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-bold transition-all"
+            className="px-3 py-1.5 rounded-sm bg-red-950/70 border border-red-500 text-red-200 hover:bg-red-900 ppv-sub text-xs flex items-center gap-1 cursor-pointer"
           >
-            Logout
+            <LogOut className="w-3.5 h-3.5" />
+            <span>OUT</span>
           </button>
         </div>
       </header>
 
-      {/* Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
         
-        {/* Metric Cards */}
+        {/* Only 3 Clear Big Numbers */}
         {stats && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
-            <div className="rounded-2xl p-4 bg-[#0d0f16] border border-white/[0.06]">
-              <span className="text-[10px] uppercase font-bold text-neutral-400">Total Battles</span>
-              <p className="text-2xl font-black text-white mt-1">{stats.totalBattles}</p>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="ppv-card p-4 rounded-sm text-center">
+              <span className="ppv-sub text-[10px] sm:text-xs text-neutral-400">WAITING APPROVAL</span>
+              <p className={`text-2xl sm:text-4xl font-black mt-1 ${stats.pendingSubmissions > 0 ? 'text-[#39ff14]' : 'text-white'}`}>
+                {stats.pendingSubmissions}
+              </p>
             </div>
-            <div className="rounded-2xl p-4 bg-amber-500/[0.05] border border-amber-500/30">
-              <span className="text-[10px] uppercase font-bold text-amber-400">Pending Review</span>
-              <p className="text-2xl font-black text-amber-300 mt-1">{stats.pendingSubmissions}</p>
+            <div className="ppv-card p-4 rounded-sm text-center">
+              <span className="ppv-sub text-[10px] sm:text-xs text-neutral-400">ACTIVE BATTLES</span>
+              <p className="text-2xl sm:text-4xl font-black text-[#d8b4fe] mt-1">{stats.activeBattles}</p>
             </div>
-            <div className="rounded-2xl p-4 bg-cyan-500/[0.05] border border-cyan-500/30">
-              <span className="text-[10px] uppercase font-bold text-cyan-400">Active Public</span>
-              <p className="text-2xl font-black text-cyan-300 mt-1">{stats.activeBattles}</p>
-            </div>
-            <div className="rounded-2xl p-4 bg-emerald-500/[0.05] border border-emerald-500/30">
-              <span className="text-[10px] uppercase font-bold text-emerald-400">Completed</span>
-              <p className="text-2xl font-black text-emerald-300 mt-1">{stats.completedBattles}</p>
-            </div>
-            <div className="rounded-2xl p-4 bg-purple-500/[0.05] border border-purple-500/30">
-              <span className="text-[10px] uppercase font-bold text-purple-400">Contenders</span>
-              <p className="text-2xl font-black text-purple-300 mt-1">{stats.totalStudents}</p>
-            </div>
-            <div className="rounded-2xl p-4 bg-pink-500/[0.05] border border-pink-500/30">
-              <span className="text-[10px] uppercase font-bold text-pink-400">Wins Awarded</span>
-              <p className="text-2xl font-black text-pink-300 mt-1">{stats.totalWins}</p>
+            <div className="ppv-card p-4 rounded-sm text-center">
+              <span className="ppv-sub text-[10px] sm:text-xs text-neutral-400">COMPLETED</span>
+              <p className="text-2xl sm:text-4xl font-black text-white mt-1">{stats.completedBattles}</p>
             </div>
           </div>
         )}
 
-        {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-white/[0.08] pb-4 mb-8 overflow-x-auto">
-          <button
-            onClick={() => setActiveTab('battles')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
-              activeTab === 'battles'
-                ? 'bg-purple-600 text-white shadow-lg'
-                : 'text-neutral-400 hover:text-white hover:bg-white/[0.04]'
-            }`}
-          >
-            <Swords className="w-4 h-4" />
-            <span>Manage Battles</span>
-            {pendingBattles.length > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-amber-400 text-black text-[11px] font-black animate-pulse">
-                {pendingBattles.length} New
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => setActiveTab('leaderboard')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
-              activeTab === 'leaderboard'
-                ? 'bg-purple-600 text-white shadow-lg'
-                : 'text-neutral-400 hover:text-white hover:bg-white/[0.04]'
-            }`}
-          >
-            <Trophy className="w-4 h-4" />
-            <span>Leaderboard</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('locations')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
-              activeTab === 'locations'
-                ? 'bg-purple-600 text-white shadow-lg'
-                : 'text-neutral-400 hover:text-white hover:bg-white/[0.04]'
-            }`}
-          >
-            <MapPin className="w-4 h-4" />
-            <span>Arena Locations</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('announcements')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
-              activeTab === 'announcements'
-                ? 'bg-purple-600 text-white shadow-lg'
-                : 'text-neutral-400 hover:text-white hover:bg-white/[0.04]'
-            }`}
-          >
-            <Bell className="w-4 h-4" />
-            <span>Homepage Announcements</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('memes')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
-              activeTab === 'memes'
-                ? 'bg-purple-600 text-white shadow-lg'
-                : 'text-neutral-400 hover:text-white hover:bg-white/[0.04]'
-            }`}
-          >
-            <Sparkles className="w-4 h-4 text-[#ec008c]" />
-            <span>Memes & GIFs Carousel</span>
-            <span className="px-2 py-0.5 rounded-full bg-white/10 text-neutral-300 text-[10px] font-mono">
-              {memes.length}
-            </span>
-          </button>
+        {/* Single-Row Scrollable Tab Bar (WCAG non-color underline + aria-selected per MWG) */}
+        <div
+          role="tablist"
+          aria-label="Admin sections"
+          className="flex items-center gap-2 border-b-2 border-white/15 pb-3 overflow-x-auto"
+        >
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isSelected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-sm ppv-sub text-xs sm:text-sm cursor-pointer transition-colors border-b-[3px] ${
+                  isSelected
+                    ? 'bg-[#a855f7]/25 text-[#39ff14] border-[#39ff14]'
+                    : 'bg-black/60 text-neutral-300 border-transparent hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{tab.label}</span>
+                {tab.badge !== undefined && (
+                  <span className="px-1.5 py-0.5 rounded-sm bg-[#39ff14] text-black text-[10px] not-italic font-black">
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        {/* ================= TAB 1: BATTLES ================= */}
+        {/* ================= TAB 1: BATTLES (DEAD SIMPLE) ================= */}
         {activeTab === 'battles' && (
-          <div className="space-y-10">
+          <div className="space-y-8">
             
-            {/* 1. Pending Approvals Queue (HIGH VISIBILITY) */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-black text-amber-300 flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
-                    Submissions Awaiting Approval ({pendingBattles.length})
-                  </h3>
-                  <p className="text-xs text-neutral-400">
-                    Click <strong>&quot;Approve & Schedule&quot;</strong> to choose the campus location, date/time, and immediately make it live for students.
-                  </p>
-                </div>
+            {/* 1. Quick 1-Row Create Battle Bar */}
+            <form onSubmit={handleCreateBattle} className="ppv-card p-4 rounded-sm space-y-3">
+              <span className="ppv-sub text-xs text-[#39ff14] block">+ QUICK CREATE BATTLE</span>
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+                <input
+                  type="text"
+                  required
+                  placeholder="Person 1"
+                  value={createP1}
+                  onChange={(e) => setCreateP1(e.target.value)}
+                  className="px-3 py-2 rounded-sm bg-black border border-[#a855f7]/50 text-sm text-white outline-none focus:border-[#39ff14]"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Person 2"
+                  value={createP2}
+                  onChange={(e) => setCreateP2(e.target.value)}
+                  className="px-3 py-2 rounded-sm bg-black border border-[#39ff14]/50 text-sm text-white outline-none focus:border-[#39ff14]"
+                />
+                <select
+                  value={createCat}
+                  onChange={(e) => setCreateCat(e.target.value as BattleCategory)}
+                  className="px-3 py-2 rounded-sm bg-black border border-white/20 text-xs text-white outline-none"
+                >
+                  <option value="Aura Battle">Aura Battle</option>
+                  <option value="Mog Battle">Mog Battle</option>
+                </select>
+                <select
+                  value={createStatus}
+                  onChange={(e) => setCreateStatus(e.target.value as 'Upcoming' | 'Live')}
+                  className="px-3 py-2 rounded-sm bg-black border border-white/20 text-xs text-white outline-none"
+                >
+                  <option value="Upcoming">Upcoming</option>
+                  <option value="Live">● LIVE NOW</option>
+                </select>
+                <button
+                  type="submit"
+                  disabled={isCreatingBattle}
+                  className="ppv-btn-green px-4 py-2 rounded-sm text-xs flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{isCreatingBattle ? 'ADDING...' : 'CREATE'}</span>
+                </button>
               </div>
+            </form>
 
-              {pendingBattles.length > 0 ? (
+            {/* 2. Pending Requests Queue */}
+            {pendingBattles.length > 0 && (
+              <div className="space-y-3">
+                <h2 className="text-xl ppv-title text-[#39ff14]">
+                  NEW REQUESTS ({pendingBattles.length})
+                </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {pendingBattles.map((b) => (
-                    <div
-                      key={b.id}
-                      className="rounded-2xl p-5 bg-[#0f111a] border border-amber-500/30 flex flex-col justify-between shadow-lg"
-                    >
+                    <div key={b.id} className="ppv-card p-5 rounded-sm border-[#39ff14]/60 flex flex-col justify-between gap-4">
                       <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                            b.category === 'Mog Battle' ? 'bg-pink-500/10 text-pink-400 border border-pink-500/20' : 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20'
-                          }`}>
-                            {b.category}
-                          </span>
-                          <span className="text-[10px] text-neutral-400">
-                            Submitted: {new Date(b.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        <div className="flex items-center justify-between text-xs mb-2">
+                          <span className="ppv-sub text-[#d8b4fe]">{b.category}</span>
+                          <span className="text-neutral-400 font-mono text-[11px]">
+                            {new Date(b.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
-
-                        <h4 className="text-xl font-bold text-white">
-                          {b.person_one} <span className="text-neutral-400 font-normal">vs</span> {b.person_two}
-                        </h4>
-
+                        <p className="text-xl ppv-sub text-white">
+                          {b.person_one} <span className="text-[#39ff14]">VS</span> {b.person_two}
+                        </p>
                         {b.description && (
-                          <p className="text-xs text-neutral-300 mt-2 bg-white/[0.02] p-2.5 rounded-xl border border-white/[0.04]">
-                            &ldquo;{b.description}&rdquo;
-                          </p>
+                          <p className="text-xs text-neutral-300 mt-1 italic">&ldquo;{b.description}&rdquo;</p>
                         )}
                       </div>
 
-                      <div className="mt-5 pt-4 border-t border-white/[0.08] flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 pt-2 border-t border-white/10">
                         <button
-                          onClick={() => deleteBattle(b.id)}
-                          className="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold"
-                        >
-                          Reject / Delete
-                        </button>
-
-                        <button
+                          type="button"
                           onClick={() => {
                             setApprovalModalBattle(b);
                             setApproveLocationId(locations[0]?.id || '');
                             setApproveStatus('Upcoming');
                             setApproveScheduledDate('');
                           }}
-                          className="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-white font-bold text-xs shadow-md shadow-emerald-500/20 flex items-center gap-1.5"
+                          className="ppv-btn-green flex-1 py-2 rounded-sm text-xs cursor-pointer"
                         >
-                          <CheckCircle className="w-4 h-4" />
-                          <span>Approve & Schedule</span>
+                          ✓ APPROVE &amp; PICK DATE
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteBattle(b.id)}
+                          className="px-3 py-2 rounded-sm bg-red-950/70 border border-red-500 text-red-200 hover:bg-red-900 ppv-sub text-xs cursor-pointer"
+                        >
+                          REJECT
                         </button>
                       </div>
                     </div>
                   ))}
                 </div>
-              ) : (
-                <div className="rounded-2xl p-6 bg-[#0c0d14] border border-white/[0.06] text-center text-xs text-neutral-400">
-                  No submissions pending approval right now. All submissions have been processed!
-                </div>
-              )}
-            </div>
-
-            {/* 2. Publicly Active Battles (Upcoming & Live) */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-black text-white flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                Active on Public Board ({activeAndLiveBattles.length})
-              </h3>
-
-              <div className="rounded-2xl overflow-hidden border border-white/[0.08] bg-[#0c0d14]">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs sm:text-sm">
-                    <thead className="bg-white/[0.03] border-b border-white/[0.06] text-[11px] uppercase font-bold text-neutral-400">
-                      <tr>
-                        <th className="px-4 py-3">Contestants</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3">Location</th>
-                        <th className="px-4 py-3">Schedule Date</th>
-                        <th className="px-4 py-3 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/[0.04]">
-                      {activeAndLiveBattles.map((b) => (
-                        <tr key={b.id} className="hover:bg-white/[0.02]">
-                          <td className="px-4 py-3.5">
-                            <p className="font-bold text-white text-sm">{b.person_one} vs {b.person_two}</p>
-                            <div className="flex items-center gap-2 mt-1 flex-wrap">
-                              <span className="text-[10px] text-[#ec008c] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ec008c]/15 border border-[#ec008c]/30">
-                                {b.category}
-                              </span>
-                              {b.scheduled_at ? (
-                                <span className="inline-flex items-center gap-1 text-[11px] text-cyan-300 font-bold bg-cyan-950/40 border border-cyan-800/50 px-2 py-0.5 rounded-full">
-                                  <Calendar className="w-3 h-3 text-cyan-400" />
-                                  {formatScheduledDate(b.scheduled_at)}
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 text-[10px] text-neutral-500 font-medium bg-neutral-900 border border-neutral-800 px-2 py-0.5 rounded-full">
-                                  <Clock className="w-2.5 h-2.5 text-neutral-600" />
-                                  Date TBA
-                                </span>
-                              )}
-                            </div>
-                          </td>
-
-                          <td className="px-4 py-3.5">
-                            <select
-                              value={b.status}
-                              onChange={(e) => updateBattleField(b.id, { status: e.target.value })}
-                              className="bg-[#08090d] border border-white/[0.1] text-xs text-white rounded-lg px-2.5 py-1.5 outline-none font-semibold"
-                            >
-                              <option value="Upcoming">Upcoming</option>
-                              <option value="Live">● LIVE</option>
-                              <option value="Completed">Completed</option>
-                            </select>
-                          </td>
-
-                          <td className="px-4 py-3.5">
-                            <select
-                              value={b.location_id || ''}
-                              onChange={(e) => updateBattleField(b.id, { location_id: e.target.value || null })}
-                              className="bg-[#08090d] border border-white/[0.1] text-xs text-neutral-300 rounded-lg px-2.5 py-1.5 outline-none"
-                            >
-                              <option value="">No Location</option>
-                              {locations.map((loc) => (
-                                <option key={loc.id} value={loc.id}>{loc.name}</option>
-                              ))}
-                            </select>
-                          </td>
-
-                          <td className="px-4 py-3.5">
-                            <div className="flex items-center gap-2">
-                              <div className="min-w-0">
-                                {b.scheduled_at ? (
-                                  <div className="flex flex-col">
-                                    <span className="font-bold text-cyan-300 text-xs flex items-center gap-1">
-                                      <Calendar className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                                      <span>
-                                        {new Date(b.scheduled_at).toLocaleDateString(undefined, {
-                                          month: 'short',
-                                          day: 'numeric',
-                                        })}
-                                        {', '}
-                                        {new Date(b.scheduled_at).toLocaleTimeString(undefined, {
-                                          hour: 'numeric',
-                                          minute: '2-digit',
-                                        })}
-                                      </span>
-                                    </span>
-                                    <span className="text-[10px] text-neutral-500 font-medium">
-                                      {formatScheduledDate(b.scheduled_at)}
-                                    </span>
-                                  </div>
-                                ) : (
-                                  <span className="text-neutral-500 text-xs italic flex items-center gap-1">
-                                    <Clock className="w-3.5 h-3.5 text-neutral-600 shrink-0" />
-                                    Unscheduled
-                                  </span>
-                                )}
-                              </div>
-
-                              <button
-                                onClick={() => openRescheduleModal(b)}
-                                className="px-2.5 py-1 rounded-lg bg-white/[0.08] hover:bg-[#ec008c]/20 hover:text-[#ec008c] text-neutral-300 text-[11px] font-bold border border-white/[0.1] hover:border-[#ec008c]/40 transition-colors flex items-center gap-1 shrink-0 cursor-pointer active:scale-95"
-                                title="Change match date"
-                              >
-                                <Edit2 className="w-3 h-3" />
-                                <span>Modify Date</span>
-                              </button>
-                            </div>
-                          </td>
-
-                          <td className="px-4 py-3.5 text-right space-x-2">
-                            <button
-                              onClick={() => {
-                                setWinnerModalBattle(b);
-                                setSelectedWinner(b.person_one);
-                              }}
-                              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:opacity-90 text-black font-extrabold text-xs shadow-sm"
-                            >
-                              Crown Winner
-                            </button>
-                            <button
-                              onClick={() => deleteBattle(b.id)}
-                              className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/10"
-                              title="Delete"
-                            >
-                              <Trash2 className="w-4 h-4 inline" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
               </div>
-            </div>
+            )}
 
-            {/* 3. Completed Battles Log */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-black text-neutral-300">
-                Completed Battles Archive ({completedBattles.length})
-              </h3>
-              <div className="rounded-2xl overflow-hidden border border-white/[0.08] bg-[#0c0d14]">
-                <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="bg-white/[0.03] border-b border-white/[0.06] text-[11px] uppercase font-bold text-neutral-400">
+            {/* 3. Active Battles Table (Scrollable accessible container per MWG) */}
+            <div className="space-y-3">
+              <h2 className="text-xl sm:text-2xl ppv-title">
+                LIVE &amp; UPCOMING ({activeAndLiveBattles.length})
+              </h2>
+
+              <div
+                tabIndex={0}
+                role="region"
+                aria-labelledby="active-battles-caption"
+                className="table-wrapper ppv-card rounded-sm"
+              >
+                <table className="w-full text-left text-xs sm:text-sm border-collapse">
+                  <caption id="active-battles-caption" className="sr-only">
+                    Active Aura Battles
+                  </caption>
+                  <thead className="sticky top-0 bg-[#120b21] border-b-2 border-[#a855f7]/60 ppv-sub text-[11px] text-[#d8b4fe]">
                     <tr>
-                      <th className="px-4 py-3">Contestants</th>
-                      <th className="px-4 py-3">Winner</th>
-                      <th className="px-4 py-3">Location</th>
-                      <th className="px-4 py-3">Schedule Date</th>
-                      <th className="px-4 py-3 text-right">Actions</th>
+                      <th scope="col" className="px-4 py-3">Matchup</th>
+                      <th scope="col" className="px-4 py-3">Status</th>
+                      <th scope="col" className="px-4 py-3">Spot</th>
+                      <th scope="col" className="px-4 py-3">Date</th>
+                      <th scope="col" className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.04]">
-                    {completedBattles.map((b) => (
-                      <tr key={b.id} className="hover:bg-white/[0.02]">
-                        <td className="px-4 py-3 font-medium text-white">
-                          <p className="font-bold text-white">{b.person_one} vs {b.person_two}</p>
-                          <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-[10px] text-neutral-400">{b.category}</span>
+                  <tbody className="divide-y divide-white/10">
+                    {activeAndLiveBattles.length > 0 ? activeAndLiveBattles.map((b) => (
+                      <tr key={b.id} className="hover:bg-white/[0.03]">
+                        <td className="px-4 py-3.5">
+                          <p className="ppv-sub text-base text-white whitespace-nowrap">
+                            {b.person_one} <span className="text-[#39ff14]">VS</span> {b.person_two}
+                          </p>
+                          <div className="flex items-center gap-2 mt-1 flex-wrap">
+                            <span className="text-[10px] ppv-sub text-[#d8b4fe]">{b.category}</span>
                             {b.scheduled_at && (
-                              <span className="text-[10px] text-cyan-300 font-semibold">
+                              <span className="text-[10px] font-mono text-[#39ff14]">
                                 • {formatScheduledDate(b.scheduled_at)}
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="px-4 py-3 font-bold text-amber-300 flex items-center gap-1.5">
-                          <Trophy className="w-3.5 h-3.5" />
-                          <span>{b.winner_name}</span>
-                        </td>
-                        <td className="px-4 py-3 text-xs text-neutral-400">{b.location?.name || 'Campus'}</td>
-                        <td className="px-4 py-3 text-xs text-neutral-300">
-                          <div className="flex items-center gap-2">
-                            <span>
-                              {b.scheduled_at
-                                ? new Date(b.scheduled_at).toLocaleDateString(undefined, {
-                                    month: 'short',
-                                    day: 'numeric',
-                                    hour: '2-digit',
-                                    minute: '2-digit',
-                                  })
-                                : 'No date'}
-                            </span>
-                            <button
-                              onClick={() => openRescheduleModal(b)}
-                              className="p-1 rounded hover:bg-white/[0.1] text-neutral-400 hover:text-white"
-                              title="Modify match date"
-                            >
-                              <Edit2 className="w-3 h-3" />
-                            </button>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-right space-x-2">
-                          <button
-                            onClick={() => revertCompletion(b.id)}
-                            className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-xs font-semibold text-neutral-300"
+
+                        <td className="px-4 py-3.5">
+                          <select
+                            value={b.status}
+                            onChange={(e) => updateBattleField(b.id, { status: e.target.value })}
+                            aria-label="Status"
+                            className="bg-black border border-[#a855f7]/50 text-xs text-white rounded-sm px-2.5 py-1.5 outline-none font-bold"
                           >
-                            Revert Win
+                            <option value="Upcoming">Upcoming</option>
+                            <option value="Live">● LIVE</option>
+                            <option value="Completed">Completed</option>
+                          </select>
+                        </td>
+
+                        <td className="px-4 py-3.5">
+                          <select
+                            value={b.location_id || ''}
+                            onChange={(e) => updateBattleField(b.id, { location_id: e.target.value || null })}
+                            aria-label="Spot"
+                            className="bg-black border border-white/20 text-xs text-neutral-200 rounded-sm px-2.5 py-1.5 outline-none"
+                          >
+                            <option value="">No Spot</option>
+                            {locations.map((loc) => (
+                              <option key={loc.id} value={loc.id}>{loc.name}</option>
+                            ))}
+                          </select>
+                        </td>
+
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => openRescheduleModal(b)}
+                            className="px-3 py-1.5 rounded-sm bg-black hover:bg-[#1a0d2e] border border-[#a855f7]/60 text-xs font-semibold text-[#39ff14] flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Calendar className="w-3.5 h-3.5" />
+                            <span>{b.scheduled_at ? formatScheduledDate(b.scheduled_at) : 'Set Date'}</span>
+                            <Edit2 className="w-3 h-3 text-neutral-400" />
+                          </button>
+                        </td>
+
+                        <td className="px-4 py-3.5 text-right whitespace-nowrap space-x-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setWinnerModalBattle(b);
+                              setSelectedWinner(b.person_one);
+                            }}
+                            className="ppv-btn-green px-3 py-1.5 rounded-sm text-xs cursor-pointer"
+                          >
+                            PICK WINNER 🏆
                           </button>
                           <button
+                            type="button"
                             onClick={() => deleteBattle(b.id)}
-                            className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/10"
+                            className="p-1.5 rounded-sm text-red-400 hover:bg-red-500/20 cursor-pointer"
+                            title="Delete"
                           >
                             <Trash2 className="w-4 h-4 inline" />
                           </button>
                         </td>
                       </tr>
-                    ))}
+                    )) : (
+                      <tr>
+                        <td colSpan={5} className="px-4 py-8 text-center text-xs text-neutral-400">
+                          No active battles. Create one above!
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
             </div>
 
+            {/* 4. Completed Archive (Collapsed cleanly to keep admin uncluttered) */}
+            {completedBattles.length > 0 && (
+              <details className="ppv-card rounded-sm p-4">
+                <summary className="ppv-sub text-sm text-neutral-300 cursor-pointer select-none flex items-center justify-between">
+                  <span>FINISHED BATTLES ARCHIVE ({completedBattles.length}) — CLICK TO EXPAND</span>
+                </summary>
+                <div className="mt-4 divide-y divide-white/10">
+                  {completedBattles.map((b) => (
+                    <div key={b.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="ppv-sub text-sm text-white">
+                          {b.person_one} vs {b.person_two}
+                        </p>
+                        <span className="text-xs text-[#39ff14] font-bold">
+                          Winner: {b.winner_name}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openRescheduleModal(b)}
+                          className="px-2.5 py-1 rounded-sm bg-black border border-white/20 text-xs text-neutral-300 hover:text-white cursor-pointer"
+                        >
+                          Edit Date
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => revertCompletion(b.id)}
+                          className="px-2.5 py-1 rounded-sm bg-black border border-white/20 text-xs text-neutral-300 hover:text-white cursor-pointer"
+                        >
+                          Undo Win
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteBattle(b.id)}
+                          className="p-1.5 text-red-400 hover:bg-red-500/20 rounded-sm cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
+
           </div>
         )}
 
-        {/* ================= TAB 2: LEADERBOARD ================= */}
+        {/* ================= TAB 2: WINNERS (SIMPLE LEADERBOARD) ================= */}
         {activeTab === 'leaderboard' && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-bold text-white">Leaderboard Contender Standings</h2>
-                <p className="text-xs text-neutral-400">Manually adjust student wins or register new participants.</p>
-              </div>
-            </div>
-
-            {/* Quick Add Student */}
-            <form onSubmit={createStudent} className="rounded-2xl p-4 bg-[#0c0d14] border border-white/[0.08] flex flex-col sm:flex-row items-center gap-3">
+            <form onSubmit={createStudent} className="ppv-card p-4 rounded-sm flex flex-col sm:flex-row gap-3">
               <input
                 type="text"
                 required
-                placeholder="Student Name (e.g. Maya Lin)"
+                placeholder="Student Name"
                 value={newStudentName}
                 onChange={(e) => setNewStudentName(e.target.value)}
-                className="flex-1 px-4 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs text-white outline-none focus:border-purple-500"
+                className="flex-1 px-4 py-2.5 rounded-sm bg-black border border-[#a855f7]/50 text-sm text-white outline-none focus:border-[#39ff14]"
               />
               <input
                 type="number"
@@ -887,210 +846,40 @@ export default function AdminDashboardClient() {
                 placeholder="Wins"
                 value={newStudentWins}
                 onChange={(e) => setNewStudentWins(Number(e.target.value))}
-                className="w-24 px-3 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs text-white outline-none focus:border-purple-500"
+                className="w-24 px-3 py-2.5 rounded-sm bg-black border border-white/20 text-sm text-white outline-none"
               />
-              <button
-                type="submit"
-                className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4" /> Add Student
+              <button type="submit" className="ppv-btn-green px-5 py-2.5 rounded-sm text-xs cursor-pointer">
+                + ADD WINNER
               </button>
             </form>
 
-            <div className="rounded-2xl overflow-hidden border border-white/[0.08] bg-[#0c0d14]">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-white/[0.03] border-b border-white/[0.06] text-xs uppercase font-bold text-neutral-400">
-                  <tr>
-                    <th className="px-4 py-3.5">Rank</th>
-                    <th className="px-4 py-3.5">Student Name</th>
-                    <th className="px-4 py-3.5">Total Wins</th>
-                    <th className="px-4 py-3.5 text-right">Adjust Wins</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/[0.04]">
-                  {leaderboard.map((student, idx) => (
-                    <tr key={student.id} className="hover:bg-white/[0.02]">
-                      <td className="px-4 py-3.5 font-black text-neutral-400">#{idx + 1}</td>
-                      <td className="px-4 py-3.5 font-bold text-white">{student.student_name}</td>
-                      <td className="px-4 py-3.5">
-                        <span className="text-base font-black text-amber-300">{student.total_wins}</span>
-                      </td>
-                      <td className="px-4 py-3.5 text-right space-x-2">
-                        <button
-                          onClick={() => adjustStudentWin(student.id, 'increment_win')}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold"
-                        >
-                          +1 Win
-                        </button>
-                        <button
-                          onClick={() => adjustStudentWin(student.id, 'decrement_win')}
-                          className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-neutral-300 text-xs font-bold"
-                        >
-                          -1 Win
-                        </button>
-                        <button
-                          onClick={() => deleteStudent(student.id)}
-                          className="p-1 rounded-lg text-red-400 hover:bg-red-500/10"
-                        >
-                          <Trash2 className="w-4 h-4 inline" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* ================= TAB 3: LOCATIONS ================= */}
-        {activeTab === 'locations' && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-xl font-bold text-white">Campus Arena Locations</h2>
-              <p className="text-xs text-neutral-400">Create approved school zones where battles are scheduled.</p>
-            </div>
-
-            <form onSubmit={createLocation} className="rounded-2xl p-5 bg-[#0c0d14] border border-white/[0.08] space-y-4">
-              <h3 className="text-sm font-bold text-white">Add Campus Location</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  required
-                  placeholder="Location Name (e.g. Amphitheatre)"
-                  value={newLocName}
-                  onChange={(e) => setNewLocName(e.target.value)}
-                  className="px-4 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs text-white outline-none focus:border-cyan-400"
-                />
-                <input
-                  type="text"
-                  placeholder="Description (optional)"
-                  value={newLocDesc}
-                  onChange={(e) => setNewLocDesc(e.target.value)}
-                  className="px-4 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs text-white outline-none focus:border-cyan-400"
-                />
-              </div>
-              <button
-                type="submit"
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:opacity-90 text-white font-bold text-xs flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4" /> Save Location
-              </button>
-            </form>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {locations.map((loc) => (
-                <div key={loc.id} className="rounded-2xl p-5 bg-[#0c0d14] border border-white/[0.06] flex flex-col justify-between">
-                  <div>
-                    <h4 className="font-bold text-white text-base">{loc.name}</h4>
-                    {loc.description && (
-                      <p className="text-xs text-neutral-400 mt-2">{loc.description}</p>
-                    )}
+            <div className="ppv-card rounded-sm divide-y divide-white/10">
+              {leaderboard.map((student, idx) => (
+                <div key={student.id} className="p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono font-bold text-[#a855f7]">#{idx + 1}</span>
+                    <span className="ppv-sub text-lg text-white">{student.student_name}</span>
+                    <span className="text-base font-black text-[#39ff14] ml-2">{student.total_wins} Wins</span>
                   </div>
-                  <div className="mt-4 pt-4 border-t border-white/[0.06] flex justify-end">
+                  <div className="flex items-center gap-2">
                     <button
-                      onClick={() => deleteLocation(loc.id)}
-                      className="text-xs text-red-400 hover:text-red-300 flex items-center gap-1"
+                      type="button"
+                      onClick={() => adjustStudentWin(student.id, 'increment_win')}
+                      className="px-3 py-1 rounded-sm bg-[#39ff14] text-black font-black text-xs cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" /> Remove
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ================= TAB 4: ANNOUNCEMENTS ================= */}
-        {activeTab === 'announcements' && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-xl font-bold text-white">Homepage Announcements</h2>
-              <p className="text-xs text-neutral-400">Stored in Supabase and displayed prominently at the top of the homepage.</p>
-            </div>
-
-            <form onSubmit={createAnnouncement} className="rounded-2xl p-5 bg-[#0c0d14] border border-white/[0.08] space-y-4">
-              <h3 className="text-sm font-bold text-white">Broadcast New Notice</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  required
-                  placeholder="Title (e.g. ROUND 2 MATCHES TOMORROW)"
-                  value={newAnnTitle}
-                  onChange={(e) => setNewAnnTitle(e.target.value)}
-                  className="px-4 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs text-white outline-none focus:border-pink-500"
-                />
-                <select
-                  value={newAnnPriority}
-                  onChange={(e) => setNewAnnPriority(e.target.value as any)}
-                  className="px-4 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs text-white outline-none focus:border-pink-500"
-                >
-                  <option value="Normal">Normal Priority</option>
-                  <option value="High">High Priority (Pink Highlight)</option>
-                  <option value="Urgent">Urgent Priority (Red Banner)</option>
-                </select>
-              </div>
-
-              <textarea
-                rows={2}
-                required
-                placeholder="Full notice message..."
-                value={newAnnMessage}
-                onChange={(e) => setNewAnnMessage(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs text-white outline-none focus:border-pink-500 resize-none"
-              />
-
-              <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={newAnnPinned}
-                    onChange={(e) => setNewAnnPinned(e.target.checked)}
-                    className="rounded bg-[#08090d] border-white/20 text-pink-500 focus:ring-0"
-                  />
-                  <span>Pin to top of homepage</span>
-                </label>
-
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:opacity-90 text-white font-bold text-xs"
-                >
-                  Publish Announcement
-                </button>
-              </div>
-            </form>
-
-            <div className="space-y-3">
-              {announcements.map((ann) => (
-                <div
-                  key={ann.id}
-                  className={`rounded-2xl p-5 border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
-                    ann.is_pinned ? 'border-pink-500/40 bg-pink-500/[0.04]' : 'border-white/[0.06] bg-[#0c0d14]'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-white/[0.08] text-neutral-300">
-                        {ann.priority}
-                      </span>
-                      {ann.is_pinned && (
-                        <span className="text-[10px] uppercase font-bold text-pink-400">★ Pinned</span>
-                      )}
-                    </div>
-                    <h4 className="font-bold text-white text-base mt-1">{ann.title}</h4>
-                    <p className="text-xs text-neutral-300 mt-1">{ann.message}</p>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      onClick={() => togglePinAnnouncement(ann.id, ann.is_pinned)}
-                      className="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs text-white font-medium"
-                    >
-                      {ann.is_pinned ? 'Unpin' : 'Pin to Top'}
+                      +1
                     </button>
                     <button
-                      onClick={() => deleteAnnouncement(ann.id)}
-                      className="p-2 rounded-xl text-red-400 hover:bg-red-500/10"
+                      type="button"
+                      onClick={() => adjustStudentWin(student.id, 'decrement_win')}
+                      className="px-3 py-1 rounded-sm bg-black border border-white/20 text-white font-bold text-xs cursor-pointer"
+                    >
+                      -1
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteStudent(student.id)}
+                      className="p-1.5 text-red-400 hover:bg-red-500/20 rounded-sm cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1101,444 +890,397 @@ export default function AdminDashboardClient() {
           </div>
         )}
 
-        {/* ================= TAB 5: MEMES & GIFS CAROUSEL ================= */}
-        {activeTab === 'memes' && (
+        {/* ================= TAB 3: POPUPS (ANNOUNCEMENTS) ================= */}
+        {activeTab === 'announcements' && (
           <div className="space-y-6">
-            <div>
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#ec008c]" />
-                <span>3D Circular Carousel Memes & GIFs</span>
-              </h2>
-              <p className="text-xs text-neutral-400">
-                Post GIFs, hypergamy illustrations, and meme images directly into the homepage 3D Circular Carousel.
-              </p>
-            </div>
-
-            {/* Post Meme Form */}
-            <form onSubmit={createMeme} className="rounded-2xl p-5 bg-[#0c0d14] border border-white/[0.08] space-y-4">
-              <h3 className="text-sm font-bold text-white">Add New Meme or GIF</h3>
-              
+            <form onSubmit={createAnnouncement} className="ppv-card p-5 rounded-sm space-y-3">
+              <h2 className="text-xl ppv-title">NEW POPUP NOTICE</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-bold text-neutral-400 mb-1">Meme Title *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Hypergamy Is Bad / 1M Aura Strut"
-                    value={newMemeTitle}
-                    onChange={(e) => setNewMemeTitle(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs text-white outline-none focus:border-[#ec008c]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-neutral-400 mb-1">Subtitle / Stance</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Aura Battles Corp Stance / Anime Walking Edit"
-                    value={newMemeSubtitle}
-                    onChange={(e) => setNewMemeSubtitle(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs text-white outline-none focus:border-[#ec008c]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-neutral-400 mb-1">Image or GIF URL *</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. https://media1.tenor.com/...gif or /memes/hypergamy.png"
-                  value={newMemeImageUrl}
-                  onChange={(e) => setNewMemeImageUrl(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs font-mono text-white outline-none focus:border-[#ec008c]"
+                  placeholder="Title"
+                  value={newAnnTitle}
+                  onChange={(e) => setNewAnnTitle(e.target.value)}
+                  className="px-4 py-2.5 rounded-sm bg-black border border-[#a855f7]/50 text-sm text-white outline-none focus:border-[#39ff14]"
                 />
-                <span className="text-[10px] text-neutral-500 mt-1 block">
-                  Paste any public direct image URL (.png, .jpg, .webp) or animated GIF link (Tenor, Giphy, etc.).
-                </span>
+                <select
+                  value={newAnnPriority}
+                  onChange={(e) => setNewAnnPriority(e.target.value as 'Normal' | 'High' | 'Urgent')}
+                  className="px-4 py-2.5 rounded-sm bg-black border border-white/20 text-sm text-white outline-none"
+                >
+                  <option value="Normal">Normal</option>
+                  <option value="High">High (Green)</option>
+                  <option value="Urgent">Urgent (Red)</option>
+                </select>
               </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-neutral-400 mb-1">Optional Caption</label>
-                <textarea
-                  rows={2}
-                  placeholder="Context or lore behind this meme..."
-                  value={newMemeCaption}
-                  onChange={(e) => setNewMemeCaption(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs text-white outline-none focus:border-[#ec008c] resize-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-between pt-2">
+              <textarea
+                rows={2}
+                required
+                placeholder="Popup message..."
+                value={newAnnMessage}
+                onChange={(e) => setNewAnnMessage(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-sm bg-black border border-white/20 text-sm text-white outline-none resize-none"
+              />
+              <div className="flex items-center justify-between">
                 <label className="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={newMemePinned}
-                    onChange={(e) => setNewMemePinned(e.target.checked)}
-                    className="rounded bg-[#08090d] border-white/20 text-[#ec008c] focus:ring-0"
+                    checked={newAnnPinned}
+                    onChange={(e) => setNewAnnPinned(e.target.checked)}
                   />
-                  <span>Pin to front of carousel</span>
+                  <span>Pin First</span>
                 </label>
-
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#ec008c] to-purple-600 hover:opacity-90 text-white font-bold text-xs shadow-md cursor-pointer"
-                >
-                  Publish to Carousel
+                <button type="submit" className="ppv-btn-green px-5 py-2 rounded-sm text-xs cursor-pointer">
+                  POST POPUP
                 </button>
               </div>
             </form>
 
-            {/* List of Existing Memes */}
             <div className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                Active Carousel Items ({memes.length})
-              </h3>
-
-              {memes.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {memes.map((m) => (
-                    <div
-                      key={m.id}
-                      className="rounded-2xl p-4 bg-[#0c0d14] border border-white/[0.06] flex items-center justify-between gap-4"
+              {announcements.map((ann) => (
+                <div key={ann.id} className="ppv-card p-4 rounded-sm flex items-center justify-between gap-4">
+                  <div>
+                    <span className="text-[10px] ppv-sub text-[#39ff14]">
+                      {ann.priority} {ann.is_pinned ? '• PINNED' : ''}
+                    </span>
+                    <h4 className="ppv-sub text-lg text-white">{ann.title}</h4>
+                    <p className="text-xs text-neutral-300 mt-1">{ann.message}</p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => togglePinAnnouncement(ann.id, ann.is_pinned)}
+                      className="px-3 py-1 rounded-sm bg-black border border-white/20 text-xs font-bold cursor-pointer"
                     >
-                      {/* Thumbnail */}
-                      <div className="w-16 h-16 rounded-xl overflow-hidden bg-black border border-white/10 shrink-0 relative">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={m.image_url}
-                          alt={m.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-
-                      {/* Info */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h4 className="font-bold text-white text-sm truncate">{m.title}</h4>
-                          {m.is_pinned && (
-                            <span className="text-[9px] font-black uppercase px-2 py-0.2 rounded-full bg-[#ec008c]/20 text-[#ec008c] border border-[#ec008c]/30">
-                              Pinned
-                            </span>
-                          )}
-                        </div>
-                        {m.subtitle && (
-                          <p className="text-xs text-[#ec008c] font-medium truncate">{m.subtitle}</p>
-                        )}
-                        <p className="text-[10px] text-neutral-500 font-mono truncate mt-0.5">
-                          {m.image_url}
-                        </p>
-                      </div>
-
-                      {/* Action */}
-                      <button
-                        onClick={() => deleteMeme(m.id)}
-                        className="p-2 rounded-xl text-red-400 hover:bg-red-500/10 cursor-pointer shrink-0"
-                        title="Delete meme from carousel"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
+                      {ann.is_pinned ? 'Unpin' : 'Pin'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteAnnouncement(ann.id)}
+                      className="p-2 text-red-400 hover:bg-red-500/20 rounded-sm cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-              ) : (
-                <div className="p-8 rounded-2xl bg-[#0c0d14] border border-white/[0.06] text-center text-xs text-neutral-500">
-                  No memes in the database yet. Post the first one above!
-                </div>
-              )}
+              ))}
             </div>
-
           </div>
         )}
+
+        {/* ================= TAB 4: SPOTS (LOCATIONS) ================= */}
+        {activeTab === 'locations' && (
+          <div className="space-y-6">
+            <form onSubmit={createLocation} className="ppv-card p-4 rounded-sm flex flex-col sm:flex-row gap-3">
+              <input
+                type="text"
+                required
+                placeholder="New Spot Name (e.g. Courtyard, Basketball Court)"
+                value={newLocName}
+                onChange={(e) => setNewLocName(e.target.value)}
+                className="flex-1 px-4 py-2.5 rounded-sm bg-black border border-[#a855f7]/50 text-sm text-white outline-none focus:border-[#39ff14]"
+              />
+              <button type="submit" className="ppv-btn-green px-5 py-2.5 rounded-sm text-xs cursor-pointer">
+                + ADD SPOT
+              </button>
+            </form>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {locations.map((loc) => (
+                <div key={loc.id} className="ppv-card p-4 rounded-sm flex items-center justify-between">
+                  <span className="ppv-sub text-lg text-white">{loc.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => deleteLocation(loc.id)}
+                    className="p-1.5 text-red-400 hover:bg-red-500/20 rounded-sm cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ================= TAB 5: MEMES & GIFS ================= */}
+        {activeTab === 'memes' && (
+          <div className="space-y-6">
+            <form onSubmit={createMeme} className="ppv-card p-5 rounded-sm space-y-3">
+              <h2 className="text-xl ppv-title">ADD MEME OR GIF</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  required
+                  placeholder="Title"
+                  value={newMemeTitle}
+                  onChange={(e) => setNewMemeTitle(e.target.value)}
+                  className="px-4 py-2.5 rounded-sm bg-black border border-[#a855f7]/50 text-sm text-white outline-none"
+                />
+                <input
+                  type="text"
+                  placeholder="Subtitle (optional)"
+                  value={newMemeSubtitle}
+                  onChange={(e) => setNewMemeSubtitle(e.target.value)}
+                  className="px-4 py-2.5 rounded-sm bg-black border border-white/20 text-sm text-white outline-none"
+                />
+              </div>
+              <input
+                type="text"
+                required
+                placeholder="Direct Image / GIF URL (e.g. https://media1.tenor.com/...)"
+                value={newMemeImageUrl}
+                onChange={(e) => setNewMemeImageUrl(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-sm bg-black border border-white/20 text-xs font-mono text-white outline-none"
+              />
+              <button type="submit" className="ppv-btn-green px-6 py-2.5 rounded-sm text-xs cursor-pointer">
+                + POST TO CAROUSEL
+              </button>
+            </form>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {memes.map((m) => (
+                <div key={m.id} className="ppv-card p-4 rounded-sm flex items-center justify-between gap-4">
+                  <div className="w-16 h-16 rounded-sm overflow-hidden bg-black border border-[#a855f7]/50 shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={m.image_url} alt={m.title} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="ppv-sub text-base text-white truncate">{m.title}</h4>
+                    {m.subtitle && <p className="text-xs text-[#39ff14] truncate">{m.subtitle}</p>}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteMeme(m.id)}
+                    className="p-2 text-red-400 hover:bg-red-500/20 rounded-sm cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
       </div>
 
-      {/* ================= MODAL: APPROVE & SCHEDULE BATTLE ================= */}
-      {approvalModalBattle && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="rounded-3xl p-6 sm:p-8 max-w-lg w-full bg-[#0c0e15] border border-emerald-500/30 shadow-2xl space-y-5">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-2">
-                <CheckCircle className="w-3.5 h-3.5" /> Approve & Publish
-              </div>
-              <h3 className="text-xl font-black text-white">
-                {approvalModalBattle.person_one} <span className="text-neutral-400 font-normal">vs</span> {approvalModalBattle.person_two}
-              </h3>
-              <p className="text-xs text-neutral-400 mt-1">
-                Category: <strong>{approvalModalBattle.category}</strong>. Configure where and when this match will happen.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              {/* Status selection */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
-                  Publish Status
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setApproveStatus('Upcoming')}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
-                      approveStatus === 'Upcoming'
-                        ? 'bg-purple-600 border-purple-500 text-white'
-                        : 'bg-[#08090d] border-white/[0.1] text-neutral-400'
-                    }`}
-                  >
-                    Upcoming Match
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setApproveStatus('Live')}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
-                      approveStatus === 'Live'
-                        ? 'bg-rose-600 border-rose-500 text-white'
-                        : 'bg-[#08090d] border-white/[0.1] text-neutral-400'
-                    }`}
-                  >
-                    ● Mark as LIVE NOW
-                  </button>
-                </div>
-              </div>
-
-              {/* Location selection */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
-                  Arena Location
-                </label>
-                <select
-                  value={approveLocationId}
-                  onChange={(e) => setApproveLocationId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs text-white outline-none focus:border-emerald-500 font-medium"
-                >
-                  <option value="">Select an Approved Campus Location</option>
-                  {locations.map((loc) => (
-                    <option key={loc.id} value={loc.id}>{loc.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Scheduled Date & Time */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
-                  Scheduled Date & Time (optional)
-                </label>
-                <input
-                  type="datetime-local"
-                  value={approveScheduledDate}
-                  onChange={(e) => setApproveScheduledDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.1] text-xs text-white outline-none focus:border-emerald-500 font-medium"
-                />
-                <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const d = new Date();
-                      d.setHours(14, 30, 0, 0);
-                      setApproveScheduledDate(toDatetimeLocal(d.toISOString()));
-                    }}
-                    className="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[10px] text-neutral-300 font-medium border border-white/[0.06]"
-                  >
-                    Today 2:30 PM
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const d = new Date();
-                      d.setHours(15, 30, 0, 0);
-                      setApproveScheduledDate(toDatetimeLocal(d.toISOString()));
-                    }}
-                    className="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[10px] text-neutral-300 font-medium border border-white/[0.06]"
-                  >
-                    Today 3:30 PM
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const d = new Date();
-                      d.setDate(d.getDate() + 1);
-                      d.setHours(12, 0, 0, 0);
-                      setApproveScheduledDate(toDatetimeLocal(d.toISOString()));
-                    }}
-                    className="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[10px] text-neutral-300 font-medium border border-white/[0.06]"
-                  >
-                    Tomorrow 12:00 PM
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setApproveScheduledDate('')}
-                    className="px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-[10px] text-red-300 font-medium border border-red-500/20"
-                  >
-                    Clear Date
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
+      {/* ================= NATIVE <dialog>: APPROVE BATTLE ================= */}
+      <dialog
+        ref={approvalDialogRef}
+        onClose={() => setApprovalModalBattle(null)}
+        aria-labelledby="approve-dlg-title"
+        className="m-auto w-[min(92vw,28rem)] rounded-sm bg-[#0b0714] border-2 border-[#39ff14] p-6 text-white shadow-[8px_8px_0_#000]"
+      >
+        {approvalModalBattle && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h1 id="approve-dlg-title" className="text-2xl ppv-title">
+                APPROVE MATCH
+              </h1>
               <button
                 type="button"
                 onClick={() => setApprovalModalBattle(null)}
-                className="px-4 py-2 rounded-xl text-neutral-400 hover:text-white text-xs font-semibold"
+                className="p-1 text-neutral-400 hover:text-white cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="ppv-sub text-lg text-[#39ff14]">
+              {approvalModalBattle.person_one} VS {approvalModalBattle.person_two}
+            </p>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setApproveStatus('Upcoming')}
+                className={`py-2 px-3 rounded-sm ppv-sub text-xs border-2 cursor-pointer ${
+                  approveStatus === 'Upcoming' ? 'bg-[#a855f7] border-white text-white' : 'bg-black border-white/20 text-neutral-400'
+                }`}
+              >
+                UPCOMING
+              </button>
+              <button
+                type="button"
+                onClick={() => setApproveStatus('Live')}
+                className={`py-2 px-3 rounded-sm ppv-sub text-xs border-2 cursor-pointer ${
+                  approveStatus === 'Live' ? 'bg-[#39ff14] border-white text-black' : 'bg-black border-white/20 text-neutral-400'
+                }`}
+              >
+                ● LIVE NOW
+              </button>
+            </div>
+
+            <select
+              value={approveLocationId}
+              onChange={(e) => setApproveLocationId(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-sm bg-black border border-white/20 text-xs text-white"
+            >
+              <option value="">Select Spot</option>
+              {locations.map((loc) => (
+                <option key={loc.id} value={loc.id}>{loc.name}</option>
+              ))}
+            </select>
+
+            <input
+              type="datetime-local"
+              value={approveScheduledDate}
+              onChange={(e) => setApproveScheduledDate(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-sm bg-black border border-white/20 text-xs text-white"
+            />
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setApprovalModalBattle(null)}
+                className="px-4 py-2 text-xs text-neutral-400 hover:text-white cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmApproval}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-emerald-500/20"
+                className="ppv-btn-green px-5 py-2 rounded-sm text-xs cursor-pointer"
               >
-                Confirm Approval & Publish
+                APPROVE NOW
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
 
-      {/* ================= MODAL: CROWN WINNER ================= */}
-      {winnerModalBattle && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="rounded-3xl p-6 sm:p-8 max-w-md w-full bg-[#0c0e15] border border-amber-400/30 shadow-2xl space-y-4">
-            <h3 className="text-xl font-black text-white flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-amber-400" />
-              <span>Crown Victor</span>
-            </h3>
+      {/* ================= NATIVE <dialog>: PICK WINNER ================= */}
+      <dialog
+        ref={winnerDialogRef}
+        onClose={() => setWinnerModalBattle(null)}
+        aria-labelledby="winner-dlg-title"
+        className="m-auto w-[min(92vw,26rem)] rounded-sm bg-[#0b0714] border-2 border-[#39ff14] p-6 text-white shadow-[8px_8px_0_#000]"
+      >
+        {winnerModalBattle && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h1 id="winner-dlg-title" className="text-2xl ppv-title">
+                PICK WINNER
+              </h1>
+              <button
+                type="button"
+                onClick={() => setWinnerModalBattle(null)}
+                className="p-1 text-neutral-400 hover:text-white cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-            <p className="text-xs text-neutral-300">
-              Select the winner between <strong className="text-white">{winnerModalBattle.person_one}</strong> and{' '}
-              <strong className="text-white">{winnerModalBattle.person_two}</strong>. They will automatically receive +1 win on the school leaderboard.
-            </p>
-
-            <div className="space-y-2 py-2">
+            <div className="space-y-2">
               {[winnerModalBattle.person_one, winnerModalBattle.person_two].map((person) => (
                 <button
                   key={person}
                   type="button"
                   onClick={() => setSelectedWinner(person)}
-                  className={`w-full flex items-center justify-between p-4 rounded-xl border text-left text-sm font-bold transition-all ${
+                  className={`w-full flex items-center justify-between p-4 rounded-sm border-2 ppv-sub text-base cursor-pointer ${
                     selectedWinner === person
-                      ? 'border-amber-400 bg-amber-400/15 text-white'
-                      : 'border-white/[0.08] bg-[#08090d] text-neutral-300 hover:border-white/20'
+                      ? 'border-[#39ff14] bg-[#39ff14]/20 text-[#39ff14]'
+                      : 'border-white/15 bg-black text-neutral-300'
                   }`}
                 >
                   <span>{person}</span>
-                  {selectedWinner === person && <CheckCircle className="w-4 h-4 text-amber-400" />}
+                  {selectedWinner === person && <CheckCircle className="w-5 h-5 text-[#39ff14]" />}
                 </button>
               ))}
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
+            <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setWinnerModalBattle(null)}
-                className="px-4 py-2 rounded-xl text-neutral-400 hover:text-white text-xs font-semibold"
+                className="px-4 py-2 text-xs text-neutral-400 hover:text-white cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleAwardWinner}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:opacity-95 text-black font-extrabold text-xs shadow-md"
+                className="ppv-btn-green px-5 py-2 rounded-sm text-xs cursor-pointer"
               >
-                Confirm Victor
+                SAVE WINNER 🏆
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
 
-      {/* ================= MODAL: MODIFY / RESCHEDULE BATTLE DATE ================= */}
-      {rescheduleBattle && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="rounded-3xl p-6 sm:p-8 max-w-lg w-full bg-[#0c0e15] border border-[#ec008c]/40 shadow-2xl space-y-5">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ec008c]/15 border border-[#ec008c]/30 text-pink-300 text-xs font-bold mb-2">
-                <Calendar className="w-3.5 h-3.5 text-[#ec008c]" /> Modify Match Schedule
-              </div>
-              <h3 className="text-xl font-black text-white">
-                {rescheduleBattle.person_one} <span className="text-neutral-500 font-normal">vs</span> {rescheduleBattle.person_two}
-              </h3>
-              <p className="text-xs text-neutral-400 mt-1">
-                Category: <strong className="text-white">{rescheduleBattle.category}</strong>. Change or clear the match date and time shown next to the battle title across the arena.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
-                  Scheduled Date & Time
-                </label>
-                <input
-                  type="datetime-local"
-                  value={rescheduleDate}
-                  onChange={(e) => setRescheduleDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090d] border border-white/[0.15] text-xs text-white outline-none focus:border-[#ec008c] font-medium transition-colors"
-                />
-                <p className="text-[11px] text-neutral-400 mt-1.5 flex items-center gap-1.5">
-                  <span>Display Badge Preview:</span>
-                  <span className="text-pink-300 font-bold bg-[#ec008c]/10 border border-[#ec008c]/30 px-2 py-0.5 rounded-full">
-                    {rescheduleDate ? formatScheduledDate(new Date(rescheduleDate).toISOString()) : 'Date TBA'}
-                  </span>
-                </p>
-              </div>
-
-              {/* Quick Presets */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1.5">
-                  Quick Time Presets
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setQuickPresetTime(14, 30, 0)}
-                    className="px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-[11px] text-neutral-300 font-medium border border-white/[0.08] transition-colors"
-                  >
-                    Today 2:30 PM (Lunch)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQuickPresetTime(15, 30, 0)}
-                    className="px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-[11px] text-neutral-300 font-medium border border-white/[0.08] transition-colors"
-                  >
-                    Today 3:30 PM (Dispersal)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQuickPresetTime(12, 0, 1)}
-                    className="px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-[11px] text-neutral-300 font-medium border border-white/[0.08] transition-colors"
-                  >
-                    Tomorrow 12:00 PM
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQuickPresetTime(15, 30, 1)}
-                    className="px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-[11px] text-neutral-300 font-medium border border-white/[0.08] transition-colors"
-                  >
-                    Tomorrow 3:30 PM
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQuickPresetTime(15, 0, 2)}
-                    className="px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-[11px] text-neutral-300 font-medium border border-white/[0.08] transition-colors"
-                  >
-                    In 2 Days (3:00 PM)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRescheduleDate('')}
-                    className="px-2.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-[11px] text-red-300 font-bold border border-red-500/20 transition-colors"
-                  >
-                    Clear Date (Set TBA)
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
+      {/* ================= NATIVE <dialog>: EDIT MATCH DATE ================= */}
+      <dialog
+        ref={rescheduleDialogRef}
+        onClose={() => setRescheduleBattle(null)}
+        aria-labelledby="date-dlg-title"
+        className="m-auto w-[min(92vw,28rem)] rounded-sm bg-[#0b0714] border-2 border-[#a855f7] p-6 text-white shadow-[8px_8px_0_#000]"
+      >
+        {rescheduleBattle && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h1 id="date-dlg-title" className="text-2xl ppv-title">
+                CHANGE DATE
+              </h1>
               <button
                 type="button"
                 onClick={() => setRescheduleBattle(null)}
-                className="px-4 py-2 rounded-xl text-neutral-400 hover:text-white text-xs font-semibold"
-                disabled={isSavingSchedule}
+                className="p-1 text-neutral-400 hover:text-white cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="ppv-sub text-base text-[#39ff14]">
+              {rescheduleBattle.person_one} VS {rescheduleBattle.person_two}
+            </p>
+
+            <input
+              type="datetime-local"
+              value={rescheduleDate}
+              onChange={(e) => setRescheduleDate(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-sm bg-black border-2 border-[#a855f7]/60 text-xs text-white"
+            />
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setQuickPresetTime(14, 30, 0)}
+                className="py-2 rounded-sm bg-black border border-white/20 text-xs hover:border-[#39ff14] cursor-pointer"
+              >
+                Today 2:30 PM
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuickPresetTime(15, 30, 0)}
+                className="py-2 rounded-sm bg-black border border-white/20 text-xs hover:border-[#39ff14] cursor-pointer"
+              >
+                Today 3:30 PM
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuickPresetTime(12, 0, 1)}
+                className="py-2 rounded-sm bg-black border border-white/20 text-xs hover:border-[#39ff14] cursor-pointer"
+              >
+                Tomorrow 12 PM
+              </button>
+              <button
+                type="button"
+                onClick={() => setRescheduleDate('')}
+                className="py-2 rounded-sm bg-red-950/60 border border-red-500 text-xs text-red-200 cursor-pointer"
+              >
+                Clear (TBA)
+              </button>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setRescheduleBattle(null)}
+                className="px-4 py-2 text-xs text-neutral-400 hover:text-white cursor-pointer"
               >
                 Cancel
               </button>
@@ -1546,15 +1288,14 @@ export default function AdminDashboardClient() {
                 type="button"
                 onClick={saveReschedule}
                 disabled={isSavingSchedule}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#ec008c] to-purple-600 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-[#ec008c]/25 flex items-center gap-1.5 active:scale-95 transition-all"
+                className="ppv-btn-green px-5 py-2 rounded-sm text-xs cursor-pointer"
               >
-                <Calendar className="w-3.5 h-3.5" />
-                <span>{isSavingSchedule ? 'Saving...' : 'Save Schedule Date'}</span>
+                {isSavingSchedule ? 'SAVING...' : 'SAVE DATE'}
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
 
     </div>
   );
