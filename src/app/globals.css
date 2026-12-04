@@ -97,6 +97,7 @@ html {
 /* ==================== PPV CARDS & ANIMATED BUTTONS ==================== */
 
 .ppv-card {
+  position: relative;
   background: linear-gradient(160deg, rgba(16, 11, 28, 0.95) 0%, rgba(7, 6, 12, 0.98) 100%);
   border: 2px solid rgba(168, 85, 247, 0.55);
   box-shadow:
@@ -113,8 +114,67 @@ html {
   transform: translateY(-4px);
   box-shadow:
     8px 10px 0 #000000,
-    0 0 28px rgba(57, 255, 20, 0.28),
-    0 0 18px rgba(168, 85, 247, 0.35);
+    0 0 32px rgba(57, 255, 20, 0.32),
+    0 0 20px rgba(168, 85, 247, 0.38);
+}
+
+.ppv-champion-card {
+  border-color: #39ff14;
+  background: linear-gradient(155deg, rgba(18, 34, 24, 0.96) 0%, rgba(16, 10, 30, 0.98) 100%);
+  box-shadow:
+    6px 6px 0 #000000,
+    0 0 32px rgba(57, 255, 20, 0.28),
+    inset 0 0 24px rgba(57, 255, 20, 0.08);
+}
+
+.ppv-clash-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 0.65rem;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.35) 0%, rgba(7, 6, 12, 0.96) 50%, rgba(57, 255, 20, 0.3) 100%);
+  border: 2px solid #39ff14;
+  box-shadow: 3px 3px 0 #000000, 0 0 18px rgba(57, 255, 20, 0.35);
+  transform: skewX(-10deg);
+}
+
+/* Pointer spotlight (fine pointer + reduced-motion safe) */
+.ppv-pointer-aura {
+  background: radial-gradient(
+    420px circle at var(--aura-mx, 50%) var(--aura-my, 35%),
+    rgba(57, 255, 20, 0.11),
+    rgba(168, 85, 247, 0.08) 40%,
+    transparent 70%
+  );
+  transition: opacity 0.3s ease;
+}
+
+/* Scroll Progress Laser Bar (MWG Progressive Enhancement) */
+.ppv-scroll-progress {
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #a855f7 0%, #39ff14 75%, #ffffff 100%);
+  box-shadow: 0 0 12px rgba(57, 255, 20, 0.85);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll())) {
+    @keyframes grow-scroll-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .ppv-scroll-progress {
+      opacity: 1;
+      animation: grow-scroll-progress auto linear;
+      animation-timeline: scroll(root);
+    }
+  }
 }
 
 /* Dark obsidian buttons so white text + black stroke + #39FF14 glow are ultra-crisp */
@@ -240,6 +300,71 @@ html {
   100% {
     transform: translateY(-110vh) scale(1.1);
     opacity: 0;
+  }
+}
+
+@keyframes aurora-breathe {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.12) translate3d(2%, 2%, 0);
+  }
+}
+
+@keyframes ppv-pop {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.ppv-ambient-aurora {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: aurora-breathe 11s ease-in-out infinite;
+  }
+}
+
+.ppv-ambient-aurora-alt {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: aurora-breathe 13s 2s ease-in-out infinite;
+  }
+}
+
+.animate-ppv-pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ppv-pop 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes scroll-reveal-entry {
+      from {
+        opacity: 0.35;
+        transform: translateY(20px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-ppv-scroll {
+      animation: scroll-reveal-entry auto linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 40%;
+    }
   }
 }
 

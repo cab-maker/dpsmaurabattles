@@ -6,6 +6,7 @@ import AnnouncementPopup from '@/components/AnnouncementPopup';
 import AuraTicker from '@/components/AuraTicker';
 import BattleCard from '@/components/BattleCard';
 import PpvSparks from '@/components/PpvSparks';
+import HeroAuraCharge from '@/components/HeroAuraCharge';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -20,6 +21,10 @@ export default async function HomePage() {
   const liveBattles = battles.filter((b) => b.status === 'Live');
   const featuredBattle = liveBattles[0] || battles[0];
   const topThree = leaderboard.slice(0, 3);
+  const totalVotesCast = battles.reduce(
+    (sum, b) => sum + (b.votes_person_one || 0) + (b.votes_person_two || 0),
+    0
+  );
 
   return (
     <div className="relative flex flex-col items-center w-full min-h-[100dvh] bg-[#050408] text-white">
@@ -40,9 +45,14 @@ export default async function HomePage() {
           className="absolute inset-0 bg-gradient-to-t from-[#050408] via-[#050408]/65 to-[#050408]/45"
         />
 
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-24 flex flex-col items-center text-center animate-ppv-enter">
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-20 flex flex-col items-center text-center animate-ppv-enter">
+          {/* PPV Cyber Corner Reticles */}
+          <span aria-hidden="true" className="hidden sm:block absolute top-6 left-6 w-8 h-8 border-t-4 border-l-4 border-[#39ff14]/80 pointer-events-none" />
+          <span aria-hidden="true" className="hidden sm:block absolute top-6 right-6 w-8 h-8 border-t-4 border-r-4 border-[#a855f7]/80 pointer-events-none" />
+          <span aria-hidden="true" className="hidden sm:block absolute bottom-6 left-6 w-8 h-8 border-b-4 border-l-4 border-[#a855f7]/80 pointer-events-none" />
+          <span aria-hidden="true" className="hidden sm:block absolute bottom-6 right-6 w-8 h-8 border-b-4 border-r-4 border-[#39ff14]/80 pointer-events-none" />
           
-          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-sm bg-black/85 border-2 border-[#39ff14] text-white ppv-sub text-xs sm:text-base mb-4 sm:mb-5 shadow-[4px_4px_0_#000] animate-ppv-float">
+          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-sm bg-black/85 border-2 border-[#39ff14] text-white ppv-sub text-xs sm:text-base mb-4 sm:mb-5 shadow-[4px_4px_0_#000,0_0_20px_rgba(57,255,20,0.3)] animate-ppv-float">
             <Zap className="w-4 h-4 text-[#39ff14] shrink-0" />
             <span>DPSM OFFICIAL ARENA</span>
           </div>
@@ -73,6 +83,13 @@ export default async function HomePage() {
               <span>START A BATTLE</span>
             </Link>
           </div>
+
+          <HeroAuraCharge
+            battleCount={battles.length}
+            liveCount={liveBattles.length}
+            totalVotes={totalVotesCast}
+            championCount={leaderboard.length}
+          />
 
         </div>
       </section>
@@ -111,11 +128,14 @@ export default async function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <Link
             href="/leaderboard"
-            className="ppv-card p-6 rounded-sm flex flex-col justify-between group animate-ppv-enter"
-            style={{ animationDelay: '60ms' }}
+            className="ppv-card overflow-hidden p-6 rounded-sm flex flex-col justify-between group animate-ppv-scroll"
           >
-            <div>
-              <Trophy className="w-7 h-7 text-[#39ff14] mb-3" />
+            <span aria-hidden="true" className="absolute -right-2 -top-3 text-7xl font-black italic text-white/[0.04] group-hover:text-[#39ff14]/15 transition-colors select-none pointer-events-none">
+              01
+            </span>
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#39ff14] to-transparent" />
+            <div className="relative">
+              <Trophy className="w-7 h-7 text-[#39ff14] mb-3 group-hover:scale-110 transition-transform" />
               <h3 className="text-3xl ppv-title">RANKINGS</h3>
               <p className="text-base text-neutral-200 mt-1">
                 See who has the most wins.
@@ -128,11 +148,14 @@ export default async function HomePage() {
 
           <Link
             href="/memes"
-            className="ppv-card p-6 rounded-sm flex flex-col justify-between group animate-ppv-enter"
-            style={{ animationDelay: '120ms' }}
+            className="ppv-card overflow-hidden p-6 rounded-sm flex flex-col justify-between group animate-ppv-scroll"
           >
-            <div>
-              <Sparkles className="w-7 h-7 text-[#a855f7] mb-3" />
+            <span aria-hidden="true" className="absolute -right-2 -top-3 text-7xl font-black italic text-white/[0.04] group-hover:text-[#a855f7]/20 transition-colors select-none pointer-events-none">
+              02
+            </span>
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#a855f7] to-transparent" />
+            <div className="relative">
+              <Sparkles className="w-7 h-7 text-[#a855f7] mb-3 group-hover:rotate-12 transition-transform" />
               <h3 className="text-3xl ppv-title">MEMES &amp; LORE</h3>
               <p className="text-base text-neutral-200 mt-1">
                 Hypergamy stance, 3D spin &amp; video.
@@ -145,11 +168,14 @@ export default async function HomePage() {
 
           <Link
             href="/gc"
-            className="ppv-card p-6 rounded-sm flex flex-col justify-between group animate-ppv-enter"
-            style={{ animationDelay: '180ms' }}
+            className="ppv-card overflow-hidden p-6 rounded-sm flex flex-col justify-between group animate-ppv-scroll"
           >
-            <div>
-              <MessageSquare className="w-7 h-7 text-[#39ff14] mb-3" />
+            <span aria-hidden="true" className="absolute -right-2 -top-3 text-7xl font-black italic text-white/[0.04] group-hover:text-[#39ff14]/15 transition-colors select-none pointer-events-none">
+              03
+            </span>
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#39ff14] via-[#a855f7] to-transparent" />
+            <div className="relative">
+              <MessageSquare className="w-7 h-7 text-[#39ff14] mb-3 group-hover:scale-110 transition-transform" />
               <h3 className="text-3xl ppv-title">GROUP CHAT</h3>
               <p className="text-base text-neutral-200 mt-1">
                 Live chat &amp; debate with campus.
@@ -163,7 +189,7 @@ export default async function HomePage() {
 
         {/* Simple Top 3 Champions Strip */}
         {topThree.length > 0 && (
-          <div className="animate-ppv-enter" style={{ animationDelay: '220ms' }}>
+          <div className="animate-ppv-scroll">
             <div className="flex flex-wrap items-end justify-between gap-2 mb-4">
               <div>
                 <span className="text-xs sm:text-sm text-neutral-300 ppv-sub block">HALL OF FAME</span>
@@ -178,7 +204,9 @@ export default async function HomePage() {
               {topThree.map((student, idx) => (
                 <div
                   key={student.id}
-                  className="ppv-card p-4 sm:p-5 rounded-sm flex items-center justify-between gap-3"
+                  className={`ppv-card p-4 sm:p-5 rounded-sm flex items-center justify-between gap-3 ${
+                    idx === 0 ? 'ppv-champion-card' : ''
+                  }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="text-2xl sm:text-3xl ppv-title shrink-0">

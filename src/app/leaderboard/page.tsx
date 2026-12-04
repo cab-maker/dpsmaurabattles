@@ -59,7 +59,7 @@ export default async function LeaderboardPage() {
             )}
 
             {topThree[0] && (
-              <div className="order-1 md:order-2 ppv-card rounded-sm p-6 sm:p-8 text-center border-[#39ff14] shadow-[8px_8px_0_#000,0_0_32px_rgba(57,255,20,0.28)] md:scale-105 z-10 animate-ppv-enter">
+              <div className="order-1 md:order-2 ppv-card ppv-champion-card rounded-sm p-6 sm:p-8 text-center border-[#39ff14] md:scale-105 z-10 animate-ppv-enter">
                 <Crown className="w-10 h-10 text-[#39ff14] mx-auto mb-2 animate-ppv-float" />
                 <span className="text-sm sm:text-base text-white px-3 py-1 rounded-sm bg-black border-2 border-[#39ff14] inline-block">
                   ★ #1 CHAMPION ★

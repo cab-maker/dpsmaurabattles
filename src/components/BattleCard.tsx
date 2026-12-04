@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import confetti from 'canvas-confetti';
 import { Battle } from '@/types/database';
 import { MapPin, Calendar, Trophy, Flame, Zap, Check } from 'lucide-react';
 import { formatScheduledDate } from '@/lib/dateUtils';
+import { playUnlockSound } from '@/lib/sounds';
 
 interface BattleCardProps {
   battle: Battle;
@@ -30,13 +32,29 @@ export default function BattleCard({ battle }: BattleCardProps) {
     }
   }, [battle.id]);
 
-  const handlePredict = async (choice: 1 | 2) => {
+  const handlePredict = async (choice: 1 | 2, e?: React.MouseEvent<HTMLButtonElement>) => {
     if (userPrediction || isCompleted || isPredicting) return;
 
     setIsPredicting(true);
     if (choice === 1) setVotesOne((v) => v + 1);
     if (choice === 2) setVotesTwo((v) => v + 1);
     setUserPrediction(choice);
+    playUnlockSound();
+
+    if (e && typeof window !== 'undefined') {
+      const rect = e.currentTarget.getBoundingClientRect();
+      confetti({
+        particleCount: 28,
+        spread: 55,
+        startVelocity: 24,
+        origin: {
+          x: (rect.left + rect.width / 2) / window.innerWidth,
+          y: (rect.top + rect.height / 2) / window.innerHeight,
+        },
+        colors: choice === 1 ? ['#a855f7', '#ffffff'] : ['#39ff14', '#ffffff'],
+        disableForReducedMotion: true,
+      });
+    }
 
     try {
       localStorage.setItem(`aura_prediction_${battle.id}`, String(choice));
@@ -129,9 +147,9 @@ export default function BattleCard({ battle }: BattleCardProps) {
               )}
             </div>
 
-            <div className="shrink-0 px-2">
-              <span className="inline-block text-xl sm:text-3xl ppv-title animate-vs-pulse px-1">
-                VS
+            <div className="shrink-0 px-1.5 sm:px-2">
+              <span className="ppv-clash-badge animate-vs-pulse">
+                <span className="text-lg sm:text-2xl ppv-title">VS</span>
               </span>
             </div>
 
@@ -163,14 +181,14 @@ export default function BattleCard({ battle }: BattleCardProps) {
             <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2.5">
               <button
                 type="button"
-                onClick={() => handlePredict(1)}
+                onClick={(e) => handlePredict(1, e)}
                 disabled={!!userPrediction || isPredicting}
                 className={`py-2.5 px-3 min-h-[44px] rounded-sm text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer border-2 ${
                   userPrediction === 1
-                    ? 'bg-[#2a124d] border-white'
+                    ? 'bg-[#2a124d] border-white shadow-[0_0_16px_rgba(168,85,247,0.65)]'
                     : userPrediction
                     ? 'bg-black/40 border-white/15 opacity-60 cursor-default'
-                    : 'bg-[#170c2b] border-[#a855f7] hover:bg-[#2a124d] active:scale-95'
+                    : 'bg-[#170c2b] border-[#a855f7] hover:bg-[#2a124d] hover:shadow-[0_0_16px_rgba(168,85,247,0.45)] active:scale-95'
                 }`}
               >
                 {userPrediction === 1 && <Check className="w-4 h-4 shrink-0" />}
@@ -180,14 +198,14 @@ export default function BattleCard({ battle }: BattleCardProps) {
 
               <button
                 type="button"
-                onClick={() => handlePredict(2)}
+                onClick={(e) => handlePredict(2, e)}
                 disabled={!!userPrediction || isPredicting}
                 className={`py-2.5 px-3 min-h-[44px] rounded-sm text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer border-2 ${
                   userPrediction === 2
-                    ? 'bg-[#0c2614] border-white'
+                    ? 'bg-[#0c2614] border-white shadow-[0_0_16px_rgba(57,255,20,0.65)]'
                     : userPrediction
                     ? 'bg-black/40 border-white/15 opacity-60 cursor-default'
-                    : 'bg-[#081b0c] border-[#39ff14] hover:bg-[#0c2614] active:scale-95'
+                    : 'bg-[#081b0c] border-[#39ff14] hover:bg-[#0c2614] hover:shadow-[0_0_16px_rgba(57,255,20,0.45)] active:scale-95'
                 }`}
               >
                 {userPrediction === 2 && <Check className="w-4 h-4 shrink-0" />}
@@ -197,9 +215,20 @@ export default function BattleCard({ battle }: BattleCardProps) {
             </div>
 
             {totalVotes > 0 && (
-              <div className="mt-2.5 w-full h-2.5 rounded-sm bg-black border border-white/20 overflow-hidden flex">
-                <div style={{ width: `${pctOne}%` }} className="h-full bg-[#a855f7] transition-all duration-500" />
-                <div style={{ width: `${pctTwo}%` }} className="h-full bg-[#39ff14] transition-all duration-500" />
+              <div className="relative mt-2.5 w-full h-3 rounded-sm bg-black border border-white/20 overflow-hidden flex">
+                <div
+                  style={{ width: `${pctOne}%` }}
+                  className="h-full bg-gradient-to-r from-[#7e22ce] to-[#a855f7] transition-all duration-500 shadow-[0_0_10px_rgba(168,85,247,0.8)]"
+                />
+                <div
+                  style={{ width: `${pctTwo}%` }}
+                  className="h-full bg-gradient-to-r from-[#22c55e] to-[#39ff14] transition-all duration-500 shadow-[0_0_10px_rgba(57,255,20,0.8)]"
+                />
+                <span
+                  aria-hidden="true"
+                  style={{ left: `${pctOne}%` }}
+                  className="absolute top-0 bottom-0 w-1 -translate-x-1/2 bg-white shadow-[0_0_8px_#fff] transition-all duration-500"
+                />
               </div>
             )}
           </div>
