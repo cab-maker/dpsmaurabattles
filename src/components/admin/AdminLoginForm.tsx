@@ -40,26 +40,26 @@ export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: ()
   };
 
   return (
-    <div className="ppv-card rounded-sm p-8 sm:p-10 max-w-md w-full mx-auto">
+    <div className="ppv-card rounded-sm p-8 sm:p-10 max-w-md w-full mx-auto animate-ppv-enter">
       <div className="text-center mb-6">
-        <div className="w-14 h-14 rounded-sm bg-black border-2 border-[#39ff14] mx-auto mb-4 flex items-center justify-center shadow-[0_0_20px_rgba(57,255,20,0.3)]">
+        <div className="w-14 h-14 rounded-sm bg-black border-2 border-[#39ff14] mx-auto mb-4 flex items-center justify-center shadow-[0_0_20px_rgba(57,255,20,0.3)] animate-ppv-float">
           <Lock className="w-6 h-6 text-[#39ff14]" />
         </div>
-        <h1 className="text-3xl ppv-title">ADMIN PANEL</h1>
-        <p className="ppv-sub text-xs text-[#d8b4fe] mt-1">
+        <h1 className="text-4xl ppv-title">ADMIN PANEL</h1>
+        <p className="text-base text-neutral-200 mt-1">
           ENTER MASTER PASS TO MANAGE BATTLES
         </p>
       </div>
 
       {error && (
-        <div className="mb-4 p-3 rounded-sm bg-red-950/60 border border-red-500 text-red-200 text-xs font-mono">
+        <div className="mb-4 p-3 rounded-sm bg-red-950/70 border border-red-500 text-white text-base">
           {error}
         </div>
       )}
 
       <form onSubmit={handleLogin} className="space-y-4">
         <div>
-          <label className="block ppv-sub text-xs text-neutral-300 mb-1.5">
+          <label className="block text-base text-white mb-1.5">
             PASSWORD
           </label>
           <input
@@ -68,21 +68,21 @@ export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: ()
             placeholder="••••••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-4 py-3 rounded-sm bg-black border-2 border-[#a855f7]/50 text-white placeholder-neutral-500 text-sm focus:border-[#39ff14] outline-none"
+            className="w-full px-4 py-3 rounded-sm bg-black border-2 border-[#a855f7]/60 text-white placeholder-neutral-400 text-lg focus:border-[#39ff14] outline-none"
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="ppv-btn-green w-full py-3 rounded-sm text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          className="ppv-btn-green w-full py-3 rounded-sm text-xl flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
         >
           {loading ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="w-5 h-5 animate-spin" />
           ) : (
             <>
               <span>ENTER ADMIN</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-5 h-5" />
             </>
           )}
         </button>

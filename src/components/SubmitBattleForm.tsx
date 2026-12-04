@@ -77,31 +77,30 @@ export default function SubmitBattleForm() {
 
   if (submitted) {
     return (
-      <div className="ppv-card rounded-sm p-8 sm:p-10 text-center max-w-lg mx-auto">
-        <div className="w-16 h-16 rounded-sm bg-black border-2 border-[#39ff14] flex items-center justify-center mx-auto mb-5 shadow-[0_0_25px_rgba(57,255,20,0.4)]">
+      <div className="ppv-card rounded-sm p-8 sm:p-10 text-center max-w-lg mx-auto animate-ppv-enter">
+        <div className="w-16 h-16 rounded-sm bg-black border-2 border-[#39ff14] flex items-center justify-center mx-auto mb-5 shadow-[0_0_20px_rgba(57,255,20,0.4)]">
           <CheckCircle2 className="w-8 h-8 text-[#39ff14]" />
         </div>
 
-        <h3 className="text-3xl sm:text-4xl ppv-title mb-2">
+        <h3 className="text-4xl ppv-title mb-2">
           MATCH SENT!
         </h3>
 
-        <p className="text-sm text-neutral-300 mb-7">
-          <strong className="text-[#d8b4fe]">{personOne}</strong> vs{' '}
-          <strong className="text-[#39ff14]">{personTwo}</strong> is waiting for admin approval.
+        <p className="text-lg text-neutral-200 mb-7">
+          {personOne} vs {personTwo} is waiting for admin approval.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <button
             type="button"
             onClick={resetForm}
-            className="ppv-btn-purple w-full sm:w-auto px-5 py-2.5 rounded-sm text-xs cursor-pointer"
+            className="ppv-btn-purple w-full sm:w-auto px-5 py-2.5 rounded-sm text-lg cursor-pointer"
           >
             SUBMIT ANOTHER
           </button>
           <Link
             href="/battles"
-            className="ppv-btn-green w-full sm:w-auto px-5 py-2.5 rounded-sm text-xs inline-flex items-center justify-center gap-1.5"
+            className="ppv-btn-green w-full sm:w-auto px-5 py-2.5 rounded-sm text-lg gap-1.5"
           >
             <span>VIEW FIGHT CARD</span>
             <ArrowRight className="w-4 h-4" />
@@ -112,30 +111,29 @@ export default function SubmitBattleForm() {
   }
 
   return (
-    <div className="ppv-card rounded-sm p-6 sm:p-10 max-w-xl mx-auto">
+    <div className="ppv-card rounded-sm p-6 sm:p-10 max-w-xl mx-auto animate-ppv-enter">
       
-      <div className="mb-7 pb-4 border-b border-white/15">
-        <span className="ppv-sub text-xs text-[#39ff14] block mb-1">
+      <div className="mb-7 pb-4 border-b border-white/20">
+        <span className="text-base text-neutral-300 ppv-sub block mb-1">
           BOOK A MATCH
         </span>
-        <h1 className="text-3xl sm:text-5xl ppv-title">
-          START A <span className="ppv-title-green">BATTLE</span>
+        <h1 className="text-4xl sm:text-6xl ppv-title">
+          START A BATTLE
         </h1>
       </div>
 
       {error && (
-        <div className="mb-5 p-3 rounded-sm bg-red-950/70 border border-red-500 text-red-200 text-xs font-mono">
+        <div className="mb-5 p-3 rounded-sm bg-red-950/80 border border-red-500 text-white text-base">
           {error}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-5">
         
-        {/* Fighter Names */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block ppv-sub text-xs text-[#d8b4fe] mb-1.5">
-              FIGHTER 1 (PURPLE)
+            <label className="block text-base text-white mb-1.5">
+              FIGHTER 1
             </label>
             <input
               type="text"
@@ -143,13 +141,13 @@ export default function SubmitBattleForm() {
               placeholder="Name 1"
               value={personOne}
               onChange={(e) => setPersonOne(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-sm bg-black border-2 border-[#a855f7]/50 focus:border-[#a855f7] text-white placeholder-neutral-500 text-sm outline-none"
+              className="w-full px-3.5 py-2.5 rounded-sm bg-black border-2 border-[#a855f7]/60 focus:border-[#39ff14] text-white placeholder-neutral-400 text-lg outline-none"
             />
           </div>
 
           <div>
-            <label className="block ppv-sub text-xs text-[#39ff14] mb-1.5">
-              FIGHTER 2 (GREEN)
+            <label className="block text-base text-white mb-1.5">
+              FIGHTER 2
             </label>
             <input
               type="text"
@@ -157,24 +155,23 @@ export default function SubmitBattleForm() {
               placeholder="Name 2"
               value={personTwo}
               onChange={(e) => setPersonTwo(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-sm bg-black border-2 border-[#39ff14]/50 focus:border-[#39ff14] text-white placeholder-neutral-500 text-sm outline-none"
+              className="w-full px-3.5 py-2.5 rounded-sm bg-black border-2 border-[#39ff14]/60 focus:border-[#39ff14] text-white placeholder-neutral-400 text-lg outline-none"
             />
           </div>
         </div>
 
-        {/* Simple Type Picker */}
         <div>
-          <label className="block ppv-sub text-xs text-neutral-300 mb-2">
+          <label className="block text-base text-white mb-2">
             BATTLE TYPE
           </label>
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => setCategory('Aura Battle')}
-              className={`p-3.5 rounded-sm border-2 flex items-center justify-center gap-2 ppv-sub text-sm cursor-pointer transition-all ${
+              className={`p-3.5 rounded-sm border-2 flex items-center justify-center gap-2 text-lg cursor-pointer transition-all ${
                 category === 'Aura Battle'
-                  ? 'bg-[#a855f7]/25 border-[#39ff14] text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]'
-                  : 'bg-black border-white/15 text-neutral-400 hover:border-white/40'
+                  ? 'bg-[#1e0f36] border-[#39ff14]'
+                  : 'bg-black border-white/20 opacity-75 hover:opacity-100'
               }`}
             >
               <Zap className="w-4 h-4 text-[#39ff14]" />
@@ -184,10 +181,10 @@ export default function SubmitBattleForm() {
             <button
               type="button"
               onClick={() => setCategory('Mog Battle')}
-              className={`p-3.5 rounded-sm border-2 flex items-center justify-center gap-2 ppv-sub text-sm cursor-pointer transition-all ${
+              className={`p-3.5 rounded-sm border-2 flex items-center justify-center gap-2 text-lg cursor-pointer transition-all ${
                 category === 'Mog Battle'
-                  ? 'bg-[#39ff14]/20 border-[#39ff14] text-[#39ff14] shadow-[0_0_20px_rgba(57,255,20,0.3)]'
-                  : 'bg-black border-white/15 text-neutral-400 hover:border-white/40'
+                  ? 'bg-[#0b2613] border-[#39ff14]'
+                  : 'bg-black border-white/20 opacity-75 hover:opacity-100'
               }`}
             >
               <Flame className="w-4 h-4 text-[#a855f7]" />
@@ -196,9 +193,8 @@ export default function SubmitBattleForm() {
           </div>
         </div>
 
-        {/* Optional Note */}
         <div>
-          <label className="block ppv-sub text-xs text-neutral-300 mb-1.5">
+          <label className="block text-base text-white mb-1.5">
             NOTE (OPTIONAL)
           </label>
           <input
@@ -206,18 +202,18 @@ export default function SubmitBattleForm() {
             placeholder="Reason or hype line..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-sm bg-black border border-white/20 focus:border-[#39ff14] text-white placeholder-neutral-500 text-sm outline-none"
+            className="w-full px-3.5 py-2.5 rounded-sm bg-black border border-white/25 focus:border-[#39ff14] text-white placeholder-neutral-400 text-lg outline-none"
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="ppv-btn-green w-full py-3.5 rounded-sm text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
+          className="ppv-btn-green w-full py-3.5 rounded-sm text-xl flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-5 h-5 animate-spin" />
               <span>SENDING...</span>
             </>
           ) : (

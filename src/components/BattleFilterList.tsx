@@ -34,13 +34,11 @@ export default function BattleFilterList({ initialBattles }: BattleFilterListPro
     })
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
-  const liveCount = initialBattles.filter((b) => b.status === 'Live').length;
-
   return (
     <div className="space-y-6">
       
-      {/* Simple 1-Row Search & Filter Bar */}
-      <div className="ppv-card p-4 rounded-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+      {/* Simple Readable Filter Bar */}
+      <div className="ppv-card p-4 rounded-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 animate-ppv-enter">
         
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-[#a855f7] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -49,14 +47,13 @@ export default function BattleFilterList({ initialBattles }: BattleFilterListPro
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Find a name or spot..."
-            className="w-full pl-9 pr-4 py-2 rounded-sm bg-black border border-[#a855f7]/40 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#39ff14]"
+            className="w-full pl-9 pr-4 py-2 rounded-sm bg-black border border-[#a855f7]/50 text-base text-white placeholder-neutral-400 focus:outline-none focus:border-[#39ff14]"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 justify-between sm:justify-end">
           
-          {/* Category Pills */}
-          <div className="flex items-center gap-1 p-1 rounded-sm bg-black border border-white/15">
+          <div className="flex items-center gap-1.5 p-1 rounded-sm bg-black border border-white/20">
             {(['All', 'Aura Battle', 'Mog Battle'] as const).map((cat) => (
               <button
                 key={cat}
@@ -65,10 +62,10 @@ export default function BattleFilterList({ initialBattles }: BattleFilterListPro
                   setCategoryFilter(cat);
                   playUnlockSound();
                 }}
-                className={`px-3 py-1 rounded-sm ppv-sub text-xs transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded-sm text-base transition-all cursor-pointer border ${
                   categoryFilter === cat
-                    ? 'bg-[#39ff14] text-black'
-                    : 'text-neutral-300 hover:text-white'
+                    ? 'bg-[#122e19] border-[#39ff14] text-white'
+                    : 'bg-black border-transparent text-neutral-300 hover:text-white'
                 }`}
               >
                 {cat === 'All' ? `ALL (${initialBattles.length})` : cat === 'Aura Battle' ? 'AURA ⚡' : 'MOG 🔥'}
@@ -76,17 +73,16 @@ export default function BattleFilterList({ initialBattles }: BattleFilterListPro
             ))}
           </div>
 
-          {/* Simple Status Dropdown */}
-          <div className="flex items-center gap-1.5 text-xs">
-            <Filter className="w-3.5 h-3.5 text-[#39ff14]" />
+          <div className="flex items-center gap-1.5">
+            <Filter className="w-4 h-4 text-[#39ff14]" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'All' | 'Active' | 'Completed')}
               aria-label="Filter battle status"
-              className="bg-black border border-[#a855f7]/50 text-white rounded-sm px-3 py-1.5 ppv-sub text-xs focus:outline-none focus:border-[#39ff14]"
+              className="bg-black border border-[#a855f7]/60 text-white rounded-sm px-3 py-1.5 text-base focus:outline-none focus:border-[#39ff14]"
             >
               <option value="All">ALL ({initialBattles.length})</option>
-              <option value="Active">LIVE &amp; UPCOMING ({liveCount > 0 ? `${liveCount} LIVE` : 'OPEN'})</option>
+              <option value="Active">LIVE &amp; UPCOMING</option>
               <option value="Completed">FINISHED</option>
             </select>
           </div>
@@ -97,15 +93,17 @@ export default function BattleFilterList({ initialBattles }: BattleFilterListPro
       {/* Fight Card Grid */}
       {filteredBattles.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredBattles.map((battle) => (
-            <BattleCard key={battle.id} battle={battle} />
+          {filteredBattles.map((battle, i) => (
+            <div key={battle.id} className="animate-ppv-enter" style={{ animationDelay: `${Math.min(i * 45, 360)}ms` }}>
+              <BattleCard battle={battle} />
+            </div>
           ))}
         </div>
       ) : (
-        <div className="ppv-card rounded-sm p-14 text-center max-w-md mx-auto">
+        <div className="ppv-card rounded-sm p-14 text-center max-w-md mx-auto animate-ppv-enter">
           <Swords className="w-10 h-10 text-[#a855f7] mx-auto mb-3" />
-          <h3 className="text-xl ppv-title mb-1">NO BATTLES FOUND</h3>
-          <p className="text-xs text-neutral-400">
+          <h3 className="text-3xl ppv-title mb-1">NO BATTLES FOUND</h3>
+          <p className="text-base text-neutral-300">
             Clear your search or start a brand new battle!
           </p>
         </div>

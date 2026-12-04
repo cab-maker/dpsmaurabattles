@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Trophy, Medal, Crown } from 'lucide-react';
 import { getLeaderboard, getCompletedBattleHistory } from '@/lib/db';
+import PpvSparks from '@/components/PpvSparks';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -17,24 +18,25 @@ export default async function LeaderboardPage() {
 
   return (
     <div className="relative min-h-screen bg-[#050408] text-white overflow-hidden">
+      <PpvSparks />
       <div
         aria-hidden="true"
-        className="fixed inset-0 bg-cover bg-center opacity-20 pointer-events-none"
+        className="fixed inset-0 bg-cover bg-center opacity-20 pointer-events-none animate-storm-drift"
         style={{ backgroundImage: "url('/ppv-storm-bg.jpg')" }}
       />
       <div aria-hidden="true" className="fixed inset-0 bg-gradient-to-b from-[#050408]/60 via-[#050408]/85 to-[#050408] pointer-events-none" />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         
-        <div className="mb-10 pb-6 border-b-2 border-[#a855f7]/40">
-          <span className="ppv-sub text-xs text-[#39ff14] block mb-1">
-            OFFICIAL WIN STANDINGS
+        <div className="mb-10 pb-6 border-b-2 border-[#a855f7]/50 animate-ppv-enter">
+          <span className="text-base text-neutral-300 ppv-sub block mb-1">
+            OFFICIAL STANDINGS
           </span>
-          <h1 className="text-4xl sm:text-6xl ppv-title">
-            AURA <span className="ppv-title-green">RANKINGS</span>
+          <h1 className="text-5xl sm:text-7xl ppv-title">
+            AURA RANKINGS
           </h1>
-          <p className="ppv-sub text-xs sm:text-sm text-neutral-300 mt-2">
-            MOST RESPECTED WINNERS ON CAMPUS.
+          <p className="text-lg text-neutral-200 mt-2">
+            MOST WINNING CHALLENGERS ON CAMPUS.
           </p>
         </div>
 
@@ -43,43 +45,43 @@ export default async function LeaderboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-14 items-end">
             
             {topThree[1] && (
-              <div className="order-2 md:order-1 ppv-card rounded-sm p-6 text-center">
-                <Medal className="w-8 h-8 text-[#d8b4fe] mx-auto mb-2" />
-                <span className="ppv-sub text-[11px] text-[#d8b4fe] px-2.5 py-0.5 rounded-sm bg-black border border-[#a855f7]/50">
+              <div className="order-2 md:order-1 ppv-card rounded-sm p-6 text-center animate-ppv-enter" style={{ animationDelay: '60ms' }}>
+                <Medal className="w-8 h-8 text-neutral-200 mx-auto mb-2" />
+                <span className="text-sm text-white px-3 py-0.5 rounded-sm bg-black border border-[#a855f7]/70 inline-block">
                   #2 • RUNNER UP
                 </span>
-                <h3 className="text-2xl ppv-sub text-white mt-3">{topThree[1].student_name}</h3>
-                <div className="mt-4 pt-3 border-t border-white/10">
-                  <span className="text-3xl font-black text-[#d8b4fe]">{topThree[1].total_wins}</span>
-                  <span className="block text-[10px] ppv-sub text-neutral-400">WINS</span>
+                <h3 className="text-3xl ppv-title mt-3">{topThree[1].student_name}</h3>
+                <div className="mt-4 pt-3 border-t border-white/15">
+                  <span className="text-4xl text-white font-bold">{topThree[1].total_wins}</span>
+                  <span className="block text-sm text-neutral-300">WINS</span>
                 </div>
               </div>
             )}
 
             {topThree[0] && (
-              <div className="order-1 md:order-2 ppv-card rounded-sm p-8 text-center border-[#39ff14] shadow-[8px_8px_0_#000,0_0_40px_rgba(57,255,20,0.3)] md:scale-105 z-10">
-                <Crown className="w-10 h-10 text-[#39ff14] mx-auto mb-2 animate-bounce" />
-                <span className="ppv-sub text-xs text-black px-3 py-1 rounded-sm bg-[#39ff14] font-black">
+              <div className="order-1 md:order-2 ppv-card rounded-sm p-8 text-center border-[#39ff14] shadow-[8px_8px_0_#000,0_0_32px_rgba(57,255,20,0.28)] md:scale-105 z-10 animate-ppv-enter">
+                <Crown className="w-10 h-10 text-[#39ff14] mx-auto mb-2 animate-ppv-float" />
+                <span className="text-base text-white px-3 py-1 rounded-sm bg-black border-2 border-[#39ff14] inline-block">
                   ★ #1 CHAMPION ★
                 </span>
-                <h3 className="text-3xl ppv-title text-white mt-4">{topThree[0].student_name}</h3>
-                <div className="mt-4 pt-4 border-t border-white/15">
-                  <span className="text-4xl font-black text-[#39ff14]">{topThree[0].total_wins}</span>
-                  <span className="block text-[11px] ppv-sub text-neutral-300 mt-0.5">TOTAL WINS</span>
+                <h3 className="text-4xl sm:text-5xl ppv-title mt-4">{topThree[0].student_name}</h3>
+                <div className="mt-4 pt-4 border-t border-white/20">
+                  <span className="text-5xl text-white font-bold">{topThree[0].total_wins}</span>
+                  <span className="block text-base text-neutral-200 mt-0.5">TOTAL WINS</span>
                 </div>
               </div>
             )}
 
             {topThree[2] && (
-              <div className="order-3 ppv-card rounded-sm p-6 text-center">
-                <Medal className="w-8 h-8 text-amber-400 mx-auto mb-2" />
-                <span className="ppv-sub text-[11px] text-amber-300 px-2.5 py-0.5 rounded-sm bg-black border border-amber-500/40">
+              <div className="order-3 ppv-card rounded-sm p-6 text-center animate-ppv-enter" style={{ animationDelay: '120ms' }}>
+                <Medal className="w-8 h-8 text-amber-300 mx-auto mb-2" />
+                <span className="text-sm text-white px-3 py-0.5 rounded-sm bg-black border border-amber-400/70 inline-block">
                   #3 • CONTENDER
                 </span>
-                <h3 className="text-2xl ppv-sub text-white mt-3">{topThree[2].student_name}</h3>
-                <div className="mt-4 pt-3 border-t border-white/10">
-                  <span className="text-3xl font-black text-amber-300">{topThree[2].total_wins}</span>
-                  <span className="block text-[10px] ppv-sub text-neutral-400">WINS</span>
+                <h3 className="text-3xl ppv-title mt-3">{topThree[2].student_name}</h3>
+                <div className="mt-4 pt-3 border-t border-white/15">
+                  <span className="text-4xl text-white font-bold">{topThree[2].total_wins}</span>
+                  <span className="block text-sm text-neutral-300">WINS</span>
                 </div>
               </div>
             )}
@@ -88,37 +90,37 @@ export default async function LeaderboardPage() {
         ) : (
           <div className="ppv-card rounded-sm p-12 text-center max-w-md mx-auto mb-14">
             <Trophy className="w-10 h-10 text-[#a855f7] mx-auto mb-3" />
-            <h3 className="text-xl ppv-title mb-1">NO RANKINGS YET</h3>
-            <p className="text-xs text-neutral-400">Finished matches show up here.</p>
+            <h3 className="text-3xl ppv-title mb-1">NO RANKINGS YET</h3>
+            <p className="text-base text-neutral-300">Finished matches show up here.</p>
           </div>
         )}
 
         {/* Remaining List */}
         {remaining.length > 0 && (
-          <div className="ppv-card rounded-sm overflow-hidden mb-14">
-            <div className="px-5 py-3.5 border-b border-white/15 bg-black/70 flex items-center justify-between">
-              <h3 className="ppv-sub text-sm text-[#39ff14]">ALL CONTENDERS</h3>
-              <span className="text-xs text-neutral-400 font-mono">{remaining.length} LISTED</span>
+          <div className="ppv-card rounded-sm overflow-hidden mb-14 animate-ppv-enter">
+            <div className="px-5 py-3.5 border-b border-white/20 bg-black/80 flex items-center justify-between">
+              <h3 className="text-2xl ppv-title">ALL CONTENDERS</h3>
+              <span className="text-base text-neutral-200">{remaining.length} LISTED</span>
             </div>
             <div className="divide-y divide-white/10">
               {remaining.map((student, idx) => (
                 <div
                   key={student.id}
-                  className="px-5 py-3.5 flex items-center justify-between hover:bg-white/[0.03] transition-colors"
+                  className="px-5 py-3.5 flex items-center justify-between hover:bg-white/[0.04] transition-colors"
                 >
-                  <div className="flex items-center gap-3.5">
-                    <span className="text-sm font-mono font-bold text-[#a855f7] w-7">
+                  <div className="flex items-center gap-4">
+                    <span className="text-xl text-neutral-300 w-8">
                       #{idx + 4}
                     </span>
-                    <span className="ppv-sub text-lg text-white">
+                    <span className="text-2xl text-white uppercase">
                       {student.student_name}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xl font-black text-[#39ff14]">
+                    <span className="text-2xl text-white">
                       {student.total_wins}
                     </span>
-                    <span className="text-[10px] ppv-sub text-neutral-400">
+                    <span className="text-sm text-neutral-300">
                       WINS
                     </span>
                   </div>
@@ -130,9 +132,9 @@ export default async function LeaderboardPage() {
 
         {/* Recent Past Matches */}
         <div>
-          <div className="flex items-end justify-between mb-5 pb-3 border-b border-white/15">
-            <h2 className="text-2xl sm:text-3xl ppv-title">PAST WINNERS</h2>
-            <Link href="/battles" className="ppv-sub text-xs text-[#39ff14] hover:underline">
+          <div className="flex items-end justify-between mb-5 pb-3 border-b border-white/20">
+            <h2 className="text-3xl sm:text-4xl ppv-title">PAST WINNERS</h2>
+            <Link href="/battles" className="text-lg text-white hover:underline">
               ALL BATTLES →
             </Link>
           </div>
@@ -145,25 +147,25 @@ export default async function LeaderboardPage() {
                   className="ppv-card rounded-sm p-4 flex items-center justify-between gap-4"
                 >
                   <div>
-                    <div className="flex items-center gap-2 ppv-sub text-[10px] text-neutral-400 mb-1">
-                      <span className="text-[#d8b4fe]">{h.category}</span>
+                    <div className="flex items-center gap-2 text-sm text-neutral-300 mb-1">
+                      <span>{h.category}</span>
                       <span>•</span>
                       <span>{h.location?.name || 'Campus'}</span>
                     </div>
-                    <p className="ppv-sub text-base text-white">
-                      {h.person_one} <span className="text-[#39ff14]">VS</span> {h.person_two}
+                    <p className="text-xl text-white uppercase">
+                      {h.person_one} VS {h.person_two}
                     </p>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-sm bg-[#39ff14]/15 border border-[#39ff14] ppv-sub text-xs text-[#39ff14] shrink-0">
-                    <Trophy className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm bg-black border border-[#39ff14] text-base text-white shrink-0">
+                    <Trophy className="w-4 h-4 text-[#39ff14]" />
                     <span>{h.winner_name}</span>
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="ppv-card rounded-sm p-8 text-center text-xs text-neutral-400">
+            <div className="ppv-card rounded-sm p-8 text-center text-base text-neutral-300">
               No finished matches yet.
             </div>
           )}

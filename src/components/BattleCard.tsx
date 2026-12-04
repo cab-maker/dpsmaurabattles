@@ -62,13 +62,13 @@ export default function BattleCard({ battle }: BattleCardProps) {
   const pctTwo = totalVotes > 0 ? 100 - pctOne : 50;
 
   return (
-    <div className="ppv-card rounded-sm p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between group">
+    <div className="ppv-card rounded-sm p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between group animate-ppv-enter">
       
-      {/* Top Neon Accent Bar */}
+      {/* Top Neon Gradient Line */}
       <div
         className={`absolute top-0 left-0 right-0 h-1 ${
           isLive
-            ? 'bg-[#39ff14] shadow-[0_0_16px_#39ff14]'
+            ? 'bg-[#39ff14]'
             : 'bg-gradient-to-r from-[#a855f7] via-white to-[#39ff14]'
         }`}
       />
@@ -77,7 +77,7 @@ export default function BattleCard({ battle }: BattleCardProps) {
         {/* Category, Scheduled Date & Live Status Bar */}
         <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm ppv-sub text-[11px] bg-black border border-[#a855f7]/60 text-[#d8b4fe]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm text-sm bg-black border border-[#a855f7]/70 text-white">
               {isMog ? (
                 <Flame className="w-3.5 h-3.5 text-[#39ff14]" />
               ) : (
@@ -86,78 +86,65 @@ export default function BattleCard({ battle }: BattleCardProps) {
               <span>{battle.category}</span>
             </span>
 
-            {/* Prominent Scheduled Date Badge right next to battle badge */}
+            {/* Scheduled Date Badge right next to battle badge */}
             {battle.scheduled_at ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm ppv-sub text-[11px] bg-[#39ff14]/15 border border-[#39ff14]/70 text-[#39ff14]">
-                <Calendar className="w-3 h-3 text-[#39ff14]" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm text-sm bg-black border border-[#39ff14] text-white">
+                <Calendar className="w-3.5 h-3.5 text-[#39ff14]" />
                 <span>{formatScheduledDate(battle.scheduled_at)}</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm ppv-sub text-[10px] text-neutral-400 bg-black/70 border border-white/10">
-                <Calendar className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm text-sm text-neutral-300 bg-black/80 border border-white/20">
+                <Calendar className="w-3.5 h-3.5" />
                 <span>DATE TBA</span>
               </span>
             )}
           </div>
 
           <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-sm ppv-sub text-[10px] ${
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-sm text-sm ${
               isLive
-                ? 'bg-[#39ff14] text-black animate-pulse font-black'
-                : isCompleted
-                ? 'bg-neutral-800 text-neutral-300 border border-white/20'
-                : 'bg-[#a855f7]/25 text-[#d8b4fe] border border-[#a855f7]/50'
+                ? 'bg-black border-2 border-[#39ff14] text-white animate-pulse'
+                : 'bg-black border border-white/25 text-white'
             }`}
           >
-            {isLive ? '● LIVE NOW' : battle.status}
+            {isLive ? '● LIVE' : battle.status}
           </span>
         </div>
 
-        {/* PPV Face-Off Box */}
-        <div className="my-2 py-4 px-3 rounded-sm bg-black/85 border border-white/15 relative overflow-hidden">
-          <div className="flex items-center justify-between text-center gap-2 relative z-10">
+        {/* Crisp Readable Face-Off Box */}
+        <div className="my-2 py-4 px-3 rounded-sm bg-black/90 border border-white/20">
+          <div className="flex items-center justify-between text-center gap-2">
             
-            {/* Contender 1 (Electric Purple side) */}
             <div className="flex-1 min-w-0">
               <p
-                className={`text-lg sm:text-xl ppv-sub truncate tracking-wide ${
-                  battle.winner_name === battle.person_one
-                    ? 'text-[#39ff14] drop-shadow-[0_0_10px_rgba(57,255,20,0.6)]'
-                    : 'text-white'
-                }`}
+                className="text-2xl sm:text-3xl truncate text-white uppercase"
                 title={battle.person_one}
               >
                 {battle.person_one}
               </p>
               {battle.winner_name === battle.person_one && (
-                <span className="inline-flex items-center gap-1 text-[10px] ppv-sub text-[#39ff14] mt-1">
-                  <Trophy className="w-3 h-3" /> WINNER
+                <span className="inline-flex items-center gap-1 text-sm text-white bg-black border border-[#39ff14] px-2 py-0.5 rounded-sm mt-1">
+                  <Trophy className="w-3.5 h-3.5 text-[#39ff14]" /> WINNER
                 </span>
               )}
             </div>
 
-            {/* VS Lightning Divider */}
-            <div className="shrink-0 flex flex-col items-center px-1">
-              <span className="text-xl sm:text-2xl ppv-title-green select-none px-2">
+            <div className="shrink-0 px-2">
+              <span className="inline-block text-2xl sm:text-3xl ppv-title animate-vs-pulse px-1">
                 VS
               </span>
             </div>
 
-            {/* Contender 2 (Toxic Green side) */}
             <div className="flex-1 min-w-0">
               <p
-                className={`text-lg sm:text-xl ppv-sub truncate tracking-wide ${
-                  battle.winner_name === battle.person_two
-                    ? 'text-[#39ff14] drop-shadow-[0_0_10px_rgba(57,255,20,0.6)]'
-                    : 'text-white'
-                }`}
+                className="text-2xl sm:text-3xl truncate text-white uppercase"
                 title={battle.person_two}
               >
                 {battle.person_two}
               </p>
               {battle.winner_name === battle.person_two && (
-                <span className="inline-flex items-center gap-1 text-[10px] ppv-sub text-[#39ff14] mt-1">
-                  <Trophy className="w-3 h-3" /> WINNER
+                <span className="inline-flex items-center gap-1 text-sm text-white bg-black border border-[#39ff14] px-2 py-0.5 rounded-sm mt-1">
+                  <Trophy className="w-3.5 h-3.5 text-[#39ff14]" /> WINNER
                 </span>
               )}
             </div>
@@ -168,9 +155,9 @@ export default function BattleCard({ battle }: BattleCardProps) {
         {/* Simple 1-Tap Voting */}
         {!isCompleted ? (
           <div className="mt-4">
-            <div className="flex items-center justify-between ppv-sub text-[11px] text-neutral-400 mb-2 px-0.5">
+            <div className="flex items-center justify-between text-sm text-neutral-300 mb-2 px-0.5">
               <span>{userPrediction ? 'VOTE LOCKED' : 'TAP TO VOTE'}</span>
-              <span className="font-mono not-italic text-neutral-300">{totalVotes} votes</span>
+              <span className="text-white">{totalVotes} VOTES</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
@@ -178,70 +165,68 @@ export default function BattleCard({ battle }: BattleCardProps) {
                 type="button"
                 onClick={() => handlePredict(1)}
                 disabled={!!userPrediction || isPredicting}
-                className={`py-2 px-3 rounded-sm ppv-sub text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer border-2 ${
+                className={`py-2 px-3 rounded-sm text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer border-2 ${
                   userPrediction === 1
-                    ? 'bg-[#a855f7] border-white text-white shadow-[0_0_16px_rgba(168,85,247,0.7)]'
+                    ? 'bg-[#2a124d] border-white'
                     : userPrediction
-                    ? 'bg-black/40 border-white/10 text-neutral-500 cursor-default'
-                    : 'bg-[#170c2b] border-[#a855f7]/60 text-white hover:bg-[#a855f7] active:scale-95'
+                    ? 'bg-black/40 border-white/15 opacity-60 cursor-default'
+                    : 'bg-[#170c2b] border-[#a855f7] hover:bg-[#2a124d] active:scale-95'
                 }`}
               >
-                {userPrediction === 1 && <Check className="w-3.5 h-3.5 shrink-0" />}
+                {userPrediction === 1 && <Check className="w-4 h-4 shrink-0" />}
                 <span className="truncate">{battle.person_one}</span>
-                {totalVotes > 0 && <span className="opacity-80 not-italic text-[10px]">({pctOne}%)</span>}
+                {totalVotes > 0 && <span className="text-sm">({pctOne}%)</span>}
               </button>
 
               <button
                 type="button"
                 onClick={() => handlePredict(2)}
                 disabled={!!userPrediction || isPredicting}
-                className={`py-2 px-3 rounded-sm ppv-sub text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer border-2 ${
+                className={`py-2 px-3 rounded-sm text-base flex items-center justify-center gap-1.5 transition-all cursor-pointer border-2 ${
                   userPrediction === 2
-                    ? 'bg-[#39ff14] border-white text-black shadow-[0_0_16px_rgba(57,255,20,0.7)]'
+                    ? 'bg-[#0c2614] border-white'
                     : userPrediction
-                    ? 'bg-black/40 border-white/10 text-neutral-500 cursor-default'
-                    : 'bg-[#081b0c] border-[#39ff14]/60 text-white hover:bg-[#39ff14] hover:text-black active:scale-95'
+                    ? 'bg-black/40 border-white/15 opacity-60 cursor-default'
+                    : 'bg-[#081b0c] border-[#39ff14] hover:bg-[#0c2614] active:scale-95'
                 }`}
               >
-                {userPrediction === 2 && <Check className="w-3.5 h-3.5 shrink-0" />}
+                {userPrediction === 2 && <Check className="w-4 h-4 shrink-0" />}
                 <span className="truncate">{battle.person_two}</span>
-                {totalVotes > 0 && <span className="opacity-80 not-italic text-[10px]">({pctTwo}%)</span>}
+                {totalVotes > 0 && <span className="text-sm">({pctTwo}%)</span>}
               </button>
             </div>
 
             {totalVotes > 0 && (
-              <div className="mt-2.5 w-full h-2 rounded-sm bg-black border border-white/15 overflow-hidden flex">
+              <div className="mt-2.5 w-full h-2.5 rounded-sm bg-black border border-white/20 overflow-hidden flex">
                 <div style={{ width: `${pctOne}%` }} className="h-full bg-[#a855f7] transition-all duration-500" />
                 <div style={{ width: `${pctTwo}%` }} className="h-full bg-[#39ff14] transition-all duration-500" />
               </div>
             )}
           </div>
         ) : (
-          <div className="mt-3 text-center py-1.5 bg-black/50 border border-white/10 rounded-sm">
-            <span className="ppv-sub text-xs text-neutral-400">
-              MATCH FINAL • RESULT OFFICIAL
-            </span>
+          <div className="mt-3 text-center py-1.5 bg-black/60 border border-white/15 rounded-sm">
+            <span className="text-base text-white">MATCH FINAL</span>
           </div>
         )}
 
         {/* Description */}
         {battle.description && (
-          <p className="text-xs text-neutral-300 italic line-clamp-2 mt-3 px-1">
+          <p className="text-base text-neutral-200 line-clamp-2 mt-3 px-1">
             &ldquo;{battle.description}&rdquo;
           </p>
         )}
       </div>
 
       {/* Footer Info */}
-      <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400 gap-2 font-medium">
+      <div className="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-base text-white gap-2">
         <div className="flex items-center gap-1.5 truncate">
-          <MapPin className="w-3.5 h-3.5 text-[#39ff14] shrink-0" />
-          <span className="truncate text-white font-semibold">
+          <MapPin className="w-4 h-4 text-[#39ff14] shrink-0" />
+          <span className="truncate">
             {battle.location?.name || 'School Arena'}
           </span>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0 text-neutral-300 font-mono text-[11px]">
+        <div className="flex items-center gap-1.5 shrink-0 text-neutral-200 text-sm">
           <Calendar className="w-3.5 h-3.5 text-[#a855f7]" />
           <span>
             {battle.scheduled_at
