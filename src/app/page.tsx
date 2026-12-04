@@ -47,7 +47,7 @@ export default async function HomePage() {
             <span>DPSM OFFICIAL ARENA</span>
           </div>
 
-          <h1 className="text-6xl sm:text-8xl md:text-9xl ppv-title leading-[0.88] tracking-wide">
+          <h1 className="text-6xl sm:text-8xl md:text-9xl ppv-title leading-[0.94] text-balance">
             AURA BATTLES
           </h1>
 

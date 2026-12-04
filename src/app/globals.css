@@ -1,5 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Road+Rage&display=swap');
 @import "tailwindcss";
+
+@font-face {
+  font-family: 'Edo SZ';
+  src: url('/fonts/edosz.ttf') format('truetype');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   color-scheme: dark;
@@ -7,56 +14,54 @@
   --foreground: #ffffff;
   --neon-purple: #a855f7;
   --neon-green: #39ff14;
+  --font-inter: 'Inter', system-ui, sans-serif;
+  --font-work-sans: 'Chakra Petch', 'Inter', system-ui, sans-serif;
 }
 
-/* Global 'Road Rage' font override across entire website */
-html, body, *, button, input, textarea, select {
-  font-family: 'Road Rage', cursive !important;
-  letter-spacing: 0.05em;
+@layer base {
+  body {
+    background-color: #050408;
+    color: #ffffff;
+    font-family: 'Chakra Petch', 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  input, textarea, select {
+    font-family: inherit;
+  }
 }
 
-body {
-  background-color: #050408;
-  color: #ffffff;
-  font-size: 18px;
-  line-height: 1.45;
-  overflow-x: hidden;
-}
-
-/* Signature white text with black outline & neon green glow on headings & buttons */
-h1, h2, h3, h4, h5, h6, button {
-  color: #ffffff;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 1.5px #000;
-  text-shadow: 0 0 10px #39FF14, 2px 2px 0 #000;
-}
-
-/* Crisp readable white display styles (no blurry multi-layer colored neon text) */
+/* Bold slanted brush display typography for AURA BATTLES & PPV headlines (Edo SZ) */
 .ppv-title,
 .ppv-title-green,
-.ppv-title-purple {
+.ppv-title-purple,
+.aura-text {
+  font-family: 'Edo SZ', 'Chakra Petch', sans-serif;
+  font-size-adjust: cap-height from-font;
   color: #ffffff;
   text-transform: uppercase;
-  line-height: 0.96;
+  letter-spacing: -0.015em;
+  word-spacing: 0.08em;
+  line-height: 0.94;
   paint-order: stroke fill;
-  -webkit-text-stroke: 1.5px #000;
-  text-shadow: 0 0 10px #39FF14, 2px 2px 0 #000;
+  -webkit-text-stroke: 0.04em #000000;
+  text-shadow:
+    0 0 10px #39FF14,
+    0 0 20px rgba(57, 255, 20, 0.45),
+    2px 2px 0 #000000;
 }
 
-/* Secondary crisp readable uppercase text without distracting neon haze */
+/* Secondary crisp readable uppercase text */
 .ppv-sub {
+  font-family: 'Chakra Petch', 'Inter', sans-serif;
   color: #f4f4f6;
   font-style: italic;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-shadow: 1px 1px 0 #000000;
-}
-
-.aura-text {
-  color: #ffffff;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 1.5px #000;
-  text-shadow: 0 0 10px #39FF14, 2px 2px 0 #000;
 }
 
 /* ==================== PPV CARDS & ANIMATED BUTTONS ==================== */
